@@ -62,19 +62,48 @@ test("every trim requirement has a guide or is a set of others", function()
   end
 end)
 
-test("the comp and trim guides do not overwrite each other", function()
+test("every part of an Archaeology mastery has a guide, and its steps tick from its own vars", function()
+  local function walk(id)
+    local a = Data.achievements[id]
+    if a.children then for _, c in ipairs(a.children) do walk(c) end return end
+    local g = Guides.get(id)
+    if not g then error("no guide for " .. id .. " " .. a.name) end
+    local own, used = {}, {}
+    for _, t in ipairs(a.tests) do own[t.vars[1] .. ":" .. tostring(t.bit or t.need or 1)] = t.text or a.name end
+    for n, s in ipairs(g.steps) do
+      if s.when then
+        local key = s.when[1] .. ":" .. tostring(s.when.bit or s.when[2])
+        if not own[key] then error(id .. " step " .. n .. " reads " .. key) end
+        used[key] = true
+      end
+    end
+    if next(used) then for key, text in pairs(own) do if not used[key] then error(id .. " has no step for " .. text) end end end
+  end
+  for _, c in ipairs(Data.achievements[1785].children) do
+    if Data.achievements[c].name:find("^Mastery %-") then walk(c) end
+  end
+end)
+
+test("no two guide files cover the same achievement", function()
   local comp = require("src/data/guides_comp")
   local fresh = assert(loadfile("src/data/guides_comp.lua"))()
-  for i in pairs(require("src/data/guides_trim")) do if fresh[i] then error("both have " .. i) end end
+  for _, file in ipairs({ "guides_trim", "guides_arch" }) do
+    for i in pairs(require("src/data/" .. file)) do
+      if fresh[i] then error("two files have " .. i) end
+      fresh[i] = true
+    end
+  end
   eq(comp, Guides.all(), "one table")
 end)
 
-test("trim guides are well formed, with vars their achievement or another one uses", function()
+test("trim and archaeology guides are well formed, with vars their achievement or another one uses", function()
   local known = {}
   for _, a in pairs(Data.achievements) do
     for _, t in ipairs(a.tests or {}) do for _, v in ipairs(t.vars or {}) do known[v] = true end end
   end
-  for i, g in pairs(require("src/data/guides_trim")) do
+  local new = {}
+  for _, file in ipairs({ "guides_trim", "guides_arch" }) do for i, g in pairs(require("src/data/" .. file)) do new[i] = g end end
+  for i, g in pairs(new) do
     if not Data.achievements[i] then error("no achievement " .. i) end
     for n, s in ipairs(g.steps) do
       local where = i .. " step " .. n
