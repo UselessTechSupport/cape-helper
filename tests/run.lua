@@ -1,0 +1,243 @@
+-- From the plugin folder: lua tests/run.lua
+package.path = "./?.lua;" .. package.path
+
+local progress, vars, quests, levels = {}, {}, {}, {}
+local missing = {}
+config = {
+  Achievement = setmetatable({}, { __index = function(_, k)
+    if k == "FromID" then return function(i) return { progress = progress[i] or 0 } end end
+    return { progress = progress[k] or 0 }
+  end }),
+  Quest = setmetatable({}, { __index = function(_, k)
+    if k == "FromID" then return function(i) return quests[i] end end
+    return quests[k]
+  end }),
+}
+var = { VarPlayer = setmetatable({}, { __index = function(_, k)
+  if missing[k] then return nil end
+  return { value = vars[k] or 0 }
+end }) }
+Player = { IsAvailable = function() return true end, GetLevelUncapped = function(s) return levels[s] or 1 end }
+
+local State, Scanner = require("src/state"), require("src/scanner")
+local Guides, View = require("src/guides"), require("src/view")
+local Data = require("src/data/achievements")
+
+local ran, failed = 0, 0
+local function clear(t) for k in pairs(t) do t[k] = nil end end
+local function test(name, fn)
+  for _, t in ipairs({ progress, vars, quests, levels, missing }) do clear(t) end
+  Scanner.reset()
+  ran = ran + 1
+  local ok, err = pcall(fn)
+  if not ok then failed = failed + 1 end
+  print((ok and "ok    " or "FAIL  ") .. name .. (ok and "" or "\n      " .. tostring(err)))
+end
+local function eq(got, want, what) if got ~= want then error(("%s: got %s, want %s"):format(what or "value", tostring(got), tostring(want)), 2) end end
+local function scan() for _ = 1, 1000 do if Scanner.tick() then return end end error("the scan never finished") end
+local function config_(id) return Data.achievements[id].config or id end
+local function has(lines, text) for _, l in ipairs(lines) do if l.text:find(text, 1, true) then return true end end return false end
+
+test("every child, previous and quest in the data resolves", function()
+  for id, a in pairs(Data.achievements) do
+    for _, k in ipairs({ "children", "previous" }) do
+      for _, c in ipairs(a[k] or {}) do if not Data.achievements[c] then error(id .. " names missing " .. c) end end
+    end
+    for _, k in ipairs({ "quests", "questsDone" }) do
+      for _, q in ipairs(a[k] or {}) do if not Data.quests[q] then error(id .. " names missing quest " .. q) end end
+    end
+  end
+end)
+
+test("the capes hold what the cache says", function()
+  eq(#Data.achievements[1784].children, 102, "comp")
+  eq(#Data.achievements[1785].children, 89, "trim")
+  eq(#Data.achievements[1783].children, 312, "master quest")
+  eq(#Data.achievements[1].children, 277, "quest")
+end)
+
+test("every trim requirement has a guide or is a set of others", function()
+  for _, c in ipairs(Data.achievements[1785].children) do
+    if not Guides.get(c) and not Data.achievements[c].children then error(c .. " " .. Data.achievements[c].name) end
+  end
+end)
+
+test("the comp and trim guides do not overwrite each other", function()
+  local comp = require("src/data/guides_comp")
+  local fresh = assert(loadfile("src/data/guides_comp.lua"))()
+  for i in pairs(require("src/data/guides_trim")) do if fresh[i] then error("both have " .. i) end end
+  eq(comp, Guides.all(), "one table")
+end)
+
+test("trim guides are well formed, with vars their achievement or another one uses", function()
+  local known = {}
+  for _, a in pairs(Data.achievements) do
+    for _, t in ipairs(a.tests or {}) do for _, v in ipairs(t.vars or {}) do known[v] = true end end
+  end
+  for i, g in pairs(require("src/data/guides_trim")) do
+    if not Data.achievements[i] then error("no achievement " .. i) end
+    for n, s in ipairs(g.steps) do
+      local where = i .. " step " .. n
+      if type(s.text) ~= "string" or s.text:find("%%[sd]") then error(where .. " text") end
+      if s.at and (#s.at ~= 3 or s.at[3] > 3) then error(where .. " at") end
+      if s.when and not known[s.when[1]] then error(where .. " var " .. s.when[1]) end
+      for _, l in ipairs(s.show or {}) do if not known[l[2]] then error(where .. " shows " .. l[2]) end end
+    end
+  end
+end)
+
+test("the comp and trim lists fit without being cut", function()
+  scan()
+  for _, cape in ipairs({ 1784, 1785 }) do
+    local rows, total = View.rows(cape, "todo", "")
+    eq(#rows, total, "rows of " .. cape)
+  end
+end)
+
+test("progress values become statuses", function()
+  levels[14] = 99
+  local id = 2783
+  progress[config_(id)] = -2; eq(State.status(id), "done")
+  progress[config_(id)] = -3; eq(State.status(id), "done")
+  progress[config_(id)] = -4; eq(State.status(id), "retired")
+  progress[config_(id)] = 2232
+  local s, f = State.status(id)
+  eq(s, "ready"); eq(f, 0.2232, "fraction")
+end)
+
+test("a missing level locks an achievement", function()
+  levels[14] = 89; eq(State.status(2783), "locked")
+  levels[14] = 90; eq(State.status(2783), "ready")
+end)
+
+test("one of several skills is enough when the game says so", function()
+  local a = Data.achievements[258]
+  if not a then return end
+  eq(State.status(258), "locked")
+  levels[2] = 55; eq(State.status(258), "ready")
+end)
+
+test("either set of prerequisites will do when the game says one is enough", function()
+  local a = Data.achievements[642]
+  eq(a.preGroups, 1); eq(#a.preNeed, 2); eq(State.status(642), "locked")
+  progress[config_(1)] = -2 -- the quest cape is the other way in
+  eq(State.status(642), "ready")
+end)
+
+test("a quest newer than the name lists is read by id", function()
+  local id = 4782
+  local quest = Data.achievements[id].questsDone[1]
+  eq(type(quest), "number")
+  quests[quest] = { hasFinishedQuest = true }
+  eq(State.requirements(id)[1].done, true)
+  eq(State.requirements(id)[1].text, Data.achievements[id].name)
+end)
+
+test("a quest waits for its own requirements until started", function()
+  local name = Data.achievements[2].questsDone[1]
+  quests[name] = { preReqSkills = { { skillType = 7, minimumLevel = 10 } }, preReqQuests = {} }
+  eq(State.status(2), "locked")
+  levels[7] = 10; eq(State.status(2), "ready")
+  levels[7] = 1; quests[name].hasStartedQuest = true; eq(State.status(2), "ready")
+end)
+
+test("counted tests show now and needed", function()
+  vars.MINING_OREBOX_COPPER_UPGRADED = 40
+  levels[14] = 99
+  local lines = View.detail(2783, {})
+  if not has(lines, "Copper ore  40/100") then error("no copper count") end
+end)
+
+test("an unreadable var says so instead of reading as zero", function()
+  missing.MINING_OREBOX_COPPER_UPGRADED = true
+  if not has(View.detail(2783, {}), "Copper ore (not readable)") then error("hidden") end
+end)
+
+test("bits are read one at a time", function()
+  local rows = State.requirements(320)
+  eq(#rows, 15)
+  vars[Data.achievements[320].tests[1].vars[1]] = 5
+  rows = State.requirements(320)
+  eq(rows[1].done, true); eq(rows[2].done, false); eq(rows[3].done, true)
+end)
+
+test("leaves come once each and hold no pure containers", function()
+  for _, cape in ipairs(View.CAPES) do
+    local seen = {}
+    for _, id in ipairs(State.leaves(cape.id)) do
+      if seen[id] then error("twice: " .. id) end
+      seen[id] = true
+      local a = Data.achievements[id]
+      if a.children and not a.tests then error("container " .. id) end
+    end
+  end
+end)
+
+test("the tally counts finished and skips retired", function()
+  progress[config_(393)], progress[config_(394)], progress[config_(409)] = -2, -2, -4
+  scan()
+  local done, total = Scanner.tally(1784)
+  eq(done, 2); eq(total, 101)
+end)
+
+test("up next puts the nearest to finished first and hides done and locked", function()
+  progress[config_(1744)] = 9000
+  progress[config_(393)] = -2
+  for s = 0, 28 do levels[s] = 120 end
+  scan()
+  progress[config_(1744)] = 9000
+  local rows = View.rows(1784, "next", "")
+  if #rows == 0 or #rows > View.MAX_ROWS then error("rows " .. #rows) end
+  for _, r in ipairs(rows) do if r.id == 393 then error("done one listed") end end
+  local found = View.rows(1784, "next", "STAY SEC")
+  eq(#found, 1); eq(found[1].id, 394)
+end)
+
+test("the scan reports news only when something changed", function()
+  scan()
+  local v = Scanner.version
+  for _ = 1, 400 do Scanner.tick() end
+  eq(Scanner.version, v, "idle version")
+  progress[config_(393)] = -2
+  for _ = 1, 400 do Scanner.tick() end
+  eq(Scanner.version, v + 1, "version after a change")
+end)
+
+test("guides belong to a cape and read vars that exist in the cache's names", function()
+  local inCape = {}
+  for _, c in ipairs(View.CAPES) do for _, id in ipairs(State.leaves(c.id)) do inCape[id] = true end end
+  for id, g in pairs(Guides.all()) do
+    if not inCape[id] then error("guide for something in no cape: " .. id) end
+    -- several checks have a live list of their own under the guide
+    local a = Data.achievements[id]
+    if not g.steps[#g.steps].when and #(a.tests or {}) + #(a.questsDone or {}) < 2 then error("the last step cannot tick itself: " .. id) end
+  end
+end)
+
+test("guide steps follow vars, and hand-ticked ones follow later steps", function()
+  local _, current = Guides.evaluate(394, {}, State.varValue)
+  eq(current, 1)
+  vars.SOS_WAR_REWARD = 1
+  _, current = Guides.evaluate(394, {}, State.varValue)
+  eq(current, 2)
+  _, current = Guides.evaluate(1842, { [1] = true }, State.varValue)
+  eq(current, 2)
+  vars.DINO_HERB_BAG_UNLOCKED = 1
+  _, current = Guides.evaluate(1842, {}, State.varValue)
+  eq(current, 3)
+end)
+
+test("collecting steps follow one bit each, or a tick", function()
+  vars.ELFCITY_MEMORY_BITMASK = 1 << 1
+  local done, current = Guides.evaluate(2039, { [3] = true }, State.varValue)
+  eq(done[1], false) eq(done[2], true) eq(done[3], true) eq(done[4], false)
+  eq(current, 1)
+  vars.ELFCITY_MEMORY_BITMASK = nil
+end)
+
+test("every achievement's detail can be written", function()
+  for id in pairs(Data.achievements) do View.detail(id, {}) end
+end)
+
+print(("\n%d tests, %d failed"):format(ran, failed))
+os.exit(failed == 0 and 0 or 1)
