@@ -66,7 +66,7 @@ python3 tools/build_data.py [path/to/rs3-cache.db]
 
 Run these from the plugin's folder. Without a path, `build_data.py` looks for `../../RS3CacheMCP/data/rs3-cache.db`.
 
-For release, `plugin.json` needs a `contactEmailAddress`, and prettyui's mod.io id (6398181) in place of the folder name.
+`python3 tools/build_release.py --email you@example.com` makes the zip for mod.io: only the files the plugin runs on, with the contact address and prettyui's mod.io id (6398181) filled in.
 
 </details>
 

@@ -45,5 +45,3 @@ Event.ContentLayerReady.Subscribe(EVENT, function(event)
   button.stylesheetID, button.label = id.StyleSheet.BUTTON_DEFAULT, "Open JACA"
   button:Subscribe(ui.Hook.ONBUTTONPRESSED, function() Window.toggle() end)
 end)
-
-log("[jaca] 0.14.0 loaded")
