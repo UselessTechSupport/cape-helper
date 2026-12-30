@@ -42,4 +42,4 @@ Event.ContentLayerReady.Subscribe(EVENT, function(event)
   button:Subscribe(ui.Hook.ONBUTTONPRESSED, function() Window.toggle() end)
 end)
 
-log("[cape-helper] 0.4.0 loaded")
+log("[cape-helper] 0.5.0 loaded")

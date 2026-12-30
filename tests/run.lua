@@ -84,10 +84,34 @@ test("every part of an Archaeology mastery has a guide, and its steps tick from 
   end
 end)
 
+test("every part of Salty and Sandy but the full quests has a guide that reads its own vars", function()
+  local quests, seen = { [227] = true, [230] = true, [231] = true, [232] = true, [233] = true }, 0
+  local function walk(id)
+    local a, g = Data.achievements[id], Guides.get(id)
+    if a.children then for _, c in ipairs(a.children) do walk(c) end return end
+    if quests[id] then return end
+    if not g then error("no guide for " .. id .. " " .. a.name) end
+    seen = seen + 1
+    local own = {}
+    for _, t in ipairs(a.tests or {}) do for _, v in ipairs(t.vars or {}) do own[v .. ":" .. tostring(t.bit or t.need or 1)] = t.text or a.name end end
+    for n, s in ipairs(g.steps) do
+      local w = s.when
+      local label = w and own[w[1] .. ":" .. tostring(w.bit or w[2])]
+      if w and a.tests and not label and #a.tests > 1 then error(id .. " step " .. n .. " reads " .. w[1]) end
+      -- collection steps start with the thing's name, so a wrong bit or number shows here
+      local name = w and s.text:match("^([^:]+): ")
+      if name and label and not label:lower():gsub("jenifurr", "jennifurr"):find(name:lower(), 1, true) then error(id .. " step " .. n .. " is " .. name .. " but reads " .. label) end
+    end
+  end
+  walk(1921)
+  walk(1978)
+  eq(seen > 30, true, "parts seen")
+end)
+
 test("no two guide files cover the same achievement", function()
   local comp = require("src/data/guides_comp")
   local fresh = assert(loadfile("src/data/guides_comp.lua"))()
-  for _, file in ipairs({ "guides_trim", "guides_arch" }) do
+  for _, file in ipairs({ "guides_trim", "guides_arch", "guides_salty_sandy" }) do
     for i in pairs(require("src/data/" .. file)) do
       if fresh[i] then error("two files have " .. i) end
       fresh[i] = true
@@ -102,7 +126,7 @@ test("trim and archaeology guides are well formed, with vars their achievement o
     for _, t in ipairs(a.tests or {}) do for _, v in ipairs(t.vars or {}) do known[v] = true end end
   end
   local new = {}
-  for _, file in ipairs({ "guides_trim", "guides_arch" }) do for i, g in pairs(require("src/data/" .. file)) do new[i] = g end end
+  for _, file in ipairs({ "guides_trim", "guides_arch", "guides_salty_sandy" }) do for i, g in pairs(require("src/data/" .. file)) do new[i] = g end end
   for i, g in pairs(new) do
     if not Data.achievements[i] then error("no achievement " .. i) end
     for n, s in ipairs(g.steps) do
@@ -237,9 +261,9 @@ test("guides belong to a cape and read vars that exist in the cache's names", fu
   for _, c in ipairs(View.CAPES) do for _, id in ipairs(State.leaves(c.id)) do inCape[id] = true end end
   for id, g in pairs(Guides.all()) do
     if not inCape[id] then error("guide for something in no cape: " .. id) end
-    -- several checks have a live list of their own under the guide
+    -- several checks have a live list of their own under the guide, and a finished quest closes the whole guide
     local a = Data.achievements[id]
-    if not g.steps[#g.steps].when and #(a.tests or {}) + #(a.questsDone or {}) < 2 then error("the last step cannot tick itself: " .. id) end
+    if not g.steps[#g.steps].when and not a.questsDone and #(a.tests or {}) < 2 then error("the last step cannot tick itself: " .. id) end
   end
 end)
 
