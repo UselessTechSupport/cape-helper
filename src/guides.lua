@@ -5,6 +5,8 @@
 --          or { var, value, any = { vars } } once any of those is
 --   tick   it can be ticked by hand as well, for things the var may only notice later
 --   show   { { label, var }, ... } live numbers under the step
+--   done   { { var, value, bit = n, most = m }, ... } the work is done, though the achievement itself only sees the claim
+--          after it. All of them must hold, or one with any = true. It can still be ticked by hand.
 -- A step with no `when` is ticked by hand, and counts as done once a later step with one is.
 local G = require("src/data/guides_comp")
 for achievement, guide in pairs(require("src/data/guides_trim")) do G[achievement] = guide end
@@ -119,10 +121,23 @@ local Guides = {}
 function Guides.get(id) return G[id] end
 function Guides.all() return G end
 
+local function holds(c, read)
+  local v = read(c[1])
+  if v and c.bit then v = (v >> c.bit) & 1 end
+  return v ~= nil and v >= c[2] and (not c.most or v <= c.most)
+end
+
+local function workDone(checks, read)
+  for _, c in ipairs(checks) do
+    if holds(c, read) == (checks.any == true) then return checks.any == true end
+  end
+  return not checks.any
+end
+
 ---Which steps are done, and the first that is not.
 ---@param id integer
 ---@param ticked table<integer, boolean> the ones ticked by hand
----@param read fun(name: string): integer?
+---@param read fun(name: string|integer): integer?
 ---@return boolean[] done
 ---@return integer? current
 function Guides.evaluate(id, ticked, read)
@@ -131,22 +146,27 @@ function Guides.evaluate(id, ticked, read)
     if s.when then
       done[i] = false
       for _, name in ipairs(s.when.any or { s.when[1] }) do
-        local v = read(name)
-        if v and s.when.bit then v = (v >> s.when.bit) & 1 end
-        if v and v >= s.when[2] then done[i] = true end
+        if holds({ name, s.when[2], bit = s.when.bit }, read) then done[i] = true end
       end
       if done[i] then last = i end
       if s.tick and ticked[i] then done[i] = true end
+    elseif s.done and workDone(s.done, read) then
+      done[i], last = true, i
     else
       done[i] = ticked[i] == true
     end
   end
-  local current
-  for i, s in ipairs(steps) do
-    if not s.when and i < last then done[i] = true end
-    if not done[i] and not current then current = i end
+  -- a later step says the earlier ones are done; one with its own check only up to the next claim still open
+  local open = true
+  for i = last - 1, 1, -1 do
+    local s = steps[i]
+    if s.when then open = open and done[i]
+    elseif not s.done or open then done[i] = true end
   end
-  return done, current
+  for i = 1, #steps do
+    if not done[i] then return done, i end
+  end
+  return done, nil
 end
 
 return Guides

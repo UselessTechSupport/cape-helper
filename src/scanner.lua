@@ -1,12 +1,13 @@
 -- Keeps every status current, a few reads a tick so no frame pays for all of them.
 local Data = require("src/data/achievements")
+local Claims = require("src/claims")
 local State = require("src/state")
 
 local PER_TICK = 40
 local IDLE_TICKS = 250 -- Event.Logic runs 50 times a second
 
 ---@class Scanner
-local Scanner = { status = {}, fraction = {}, ready = false, version = 0 }
+local Scanner = { status = {}, fraction = {}, claim = {}, ready = false, version = 0 }
 
 local ids = {}
 for id in pairs(Data.achievements) do ids[#ids + 1] = id end
@@ -15,9 +16,25 @@ table.sort(ids)
 local at, wait, changed = 1, 0, false
 
 function Scanner.reset()
-  Scanner.status, Scanner.fraction, Scanner.ready = {}, {}, false
+  Scanner.status, Scanner.fraction, Scanner.claim, Scanner.ready = {}, {}, {}, false
   Scanner.version = Scanner.version + 1
   at, wait, changed = 1, 0, false
+end
+
+---@param id integer
+---@return boolean changed
+local function check(id)
+  local s, f = State.status(id)
+  local c = Claims.ready(id, s)
+  if s == Scanner.status[id] and f == Scanner.fraction[id] and c == Scanner.claim[id] then return false end
+  Scanner.status[id], Scanner.fraction[id], Scanner.claim[id] = s, f, c
+  return true
+end
+
+---Reads one now, for when a step was just ticked by hand.
+---@param id integer
+function Scanner.check(id)
+  if check(id) then Scanner.version = Scanner.version + 1 end
 end
 
 ---@return boolean finished a pass ended that changed something
@@ -29,11 +46,7 @@ function Scanner.tick()
   for _ = 1, PER_TICK do
     local id = ids[at]
     if not id then break end
-    local s, f = State.status(id)
-    if s ~= Scanner.status[id] or f ~= Scanner.fraction[id] then
-      Scanner.status[id], Scanner.fraction[id] = s, f
-      changed = true
-    end
+    if check(id) then changed = true end
     at = at + 1
   end
   if at <= #ids then return false end

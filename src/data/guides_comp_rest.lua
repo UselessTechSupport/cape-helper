@@ -45,7 +45,7 @@ G[3352] = walk(3352, {
 G[3353] = walk(3353, {
   "With 80 Necromancy, get the task, a soul urn and a spiritbound hammer from Kili.",
   "Fill the urn by killing 150 monsters on Slayer assignments with Necromancy, or with 30 greater communion rituals.",
-  "Defeat each of the four generals in the God Wars Dungeon with Necromancy. As soon as the loot appears, use the hammer on the altar in the room. After a few seconds it is too late.",
+  { "Defeat each of the four generals in the God Wars Dungeon with Necromancy. As soon as the loot appears, use the hammer on the altar in the room. After a few seconds it is too late.", done = { { "NECRO_HUB_SMITH_UNDERWORLD_EQUIPMENT_UPGRADE_T80_TANK_ZAMORAK_CHARGED", 1 }, { "NECRO_HUB_SMITH_UNDERWORLD_EQUIPMENT_UPGRADE_T80_TANK_ARMADYL_CHARGED", 1 }, { "NECRO_HUB_SMITH_UNDERWORLD_EQUIPMENT_UPGRADE_T80_TANK_BANDOS_CHARGED", 1 }, { "NECRO_HUB_SMITH_UNDERWORLD_EQUIPMENT_UPGRADE_T80_TANK_SARADOMIN_CHARGED", 1 } } },
   "Give Kili the full urn, the charged hammer and a redberry pie.",
 }, "A Totem of Intimidation skips the 40 kills needed to reach each general.")
 G[3354] = walk(3354, {

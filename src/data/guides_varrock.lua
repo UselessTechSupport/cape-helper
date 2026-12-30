@@ -92,7 +92,7 @@ G[2058] = parts(2058, {
   "in your first playthrough or in Shield of Arrav.",
   "in the other of the two.",
 }, "You can only join one gang at a time. Finish Dimension of Disaster once, then join the other gang in Dimension of Disaster - Shield of Arrav.")
-G[2059] = walk(2059, { "Finish Cat's Bane.", "Inspect Fluffs' grave by the west wall, next to the west bank, twice." })
+G[2059] = walk(2059, { "Finish Cat's Bane.", { "Inspect Fluffs' grave by the west wall, next to the west bank.", done = { { "Q200_ACHIEVEMENT_HARD5", 1 } } }, "Inspect the grave a second time." })
 
 -- Elite ---------------------------------------------------------------------------------------
 

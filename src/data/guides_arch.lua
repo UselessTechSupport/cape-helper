@@ -24,10 +24,19 @@ local function bit(n) return { "ARCH_MYSTERY_COMPLETE_1", 1, bit = n } end
 ---Later ones have a var each.
 local function solved(name) return { "ARCH_MYSTERY_" .. name .. "_COMPLETED", 1 } end
 
+local BOOKS = { "BOOK_UNLOCK_1", "BOOK_UNLOCK_2", "BOOK_UNLOCK_3", "BOOK_UNLOCK_4", "BOOK_UNLOCK_5" }
+
+---Journal pages found, by the game's own number for each, 32 to a var.
+local function pages(first, last)
+  local out = {}
+  for n = first, last do out[#out + 1] = { BOOKS[n // 32 + 1], 1, bit = n % 32 } end
+  return out
+end
+
 ---A guide for one mystery with its own achievement.
 local function single(var, tip, parts)
   local steps = {}
-  for i, p in ipairs(parts) do steps[i] = { text = p[1], at = p[2], when = i == #parts and solved(var) or nil } end
+  for i, p in ipairs(parts) do steps[i] = { text = p[1], at = p[2], done = p.done, when = i == #parts and solved(var) or nil } end
   return { tip = tip, steps = steps }
 end
 
@@ -43,21 +52,21 @@ end
 -- Daemonheim ----------------------------------------------------------------------------------
 
 G[3448] = single("DAEMONHEIM_A_NEW_HOME", "Needs 87 Archaeology.", {
-  { "Excavate Tokshak's ring and Balarak's ring from the castle hall rubble." },
-  { "Excavate Halak's ring (tunnelling equipment repository), Yorga's pipe (botanical reserve) and the tarnished plaque (communal space)." },
+  { "Excavate Tokshak's ring and Balarak's ring from the castle hall rubble.", done = { { "MEMORY_UNLOCK_1", 1, bit = 0 }, { "MEMORY_UNLOCK_1", 1, bit = 9 } } },
+  { "Excavate Halak's ring (tunnelling equipment repository), Yorga's pipe (botanical reserve) and the tarnished plaque (communal space).", done = { { "MEMORY_UNLOCK_1", 1, bit = 8 }, { "MEMORY_UNLOCK_1", 1, bit = 7 }, { "MEMORY_UNLOCK_1", 1, bit = 6 } } },
   { "Hand each one in to Skaldrun, then talk to them about A New Home.", SKALDRUN },
 })
 
 G[3449] = single("DAEMONHEIM_A_NEW_FORM", "Needs 113 Archaeology and 95 Dungeoneering.", {
-  { "Excavate the polished stone and 'Charm plate' from the projection space." },
-  { "Excavate the chunk of primal alloy (security booth), and the cracked totem and mangled trinket (traveller's station)." },
+  { "Excavate the polished stone and 'Charm plate' from the projection space.", done = { { "MEMORY_UNLOCK_1", 1, bit = 5 }, { "MEMORY_UNLOCK_1", 1, bit = 4 } } },
+  { "Excavate the chunk of primal alloy (security booth), and the cracked totem and mangled trinket (traveller's station).", done = { { "MEMORY_UNLOCK_1", 1, bit = 3 }, { "MEMORY_UNLOCK_1", 1, bit = 2 }, { "MEMORY_UNLOCK_1", 1, bit = 1 } } },
   { "Hand each one in to Skaldrun, then talk to them about A New Form.", SKALDRUN },
 })
 
 G[3450] = single("DAEMONHEIM_A_NEW_AGE", "Needs 113 Archaeology, 95 Dungeoneering, A New Home, A New Form, the Thought Process research and Twilight of the Gods. The token does not appear without them.", {
   { "Excavate a strange token from the projection space, security booth or traveller's station, and inspect it." },
-  { "Talk to Skaldrun about the mystery.", SKALDRUN },
-  { "Talk to Valluta, near Merethiel in the Lost Grove (fairy ring BJS)." },
+  { "Talk to Skaldrun about the mystery.", SKALDRUN, done = { { "ARCH_MYSTERY_DAEMONHEIM_A_NEW_AGE", 3 } } },
+  { "Talk to Valluta, near Merethiel in the Lost Grove (fairy ring BJS).", done = { { "ARCH_MYSTERY_DAEMONHEIM_A_NEW_AGE", 4 } } },
   { "Talk to the Smuggler at the mysterious engine in the Daemonheim depths, then inspect the engine." },
   { "Talk to Skaldrun again.", SKALDRUN },
 })
@@ -375,7 +384,7 @@ G[2345] = research("WARFORGE", nil, {
 -- Orthen --------------------------------------------------------------------------------------
 
 G[2405] = single("ORTHEN_HUNTER", "Needs 90 Archaeology.", {
-  { "Find Foothold, On Varanusaurs, Rumours of the Raksha and The Greatest Hunt in the varanusaur remains (90), dragonkin reliquary (96) or dragonkin coffin (99)." },
+  { "Find Foothold, On Varanusaurs, Rumours of the Raksha and The Greatest Hunt in the varanusaur remains (90), dragonkin reliquary (96) or dragonkin coffin (99).", done = pages(82, 85) },
   { "Talk to Mr Mordaut at the Anachronia base camp." },
 })
 
@@ -388,7 +397,7 @@ G[2406] = single("ORTHEN_PORTALS", "Needs 90 Archaeology, and 70 Runecrafting, C
 })
 
 G[2407] = single("ORTHEN_CLERIC", "Needs 101 Archaeology.", {
-  { "Find Dinosaurs 101, Next of Kin, Cosmic Ordering and Pain! It! Black! at the autopsy tables (101) or experiment workbenches (102)." },
+  { "Find Dinosaurs 101, Next of Kin, Cosmic Ordering and Pain! It! Black! at the autopsy tables (101) or experiment workbenches (102).", done = pages(86, 89) },
   { "Talk to Mr Mordaut at the Anachronia base camp." },
 })
 
@@ -401,7 +410,7 @@ G[2408] = single("ORTHEN_OUTPOST_PYLON", "Needs 90 Archaeology and the Associate
 })
 
 G[2409] = single("ORTHEN_MYSTIC", "Needs 106 Archaeology.", {
-  { "Find Ethical Concerns, Higher States, Moksha and Raksha in the Aughra remains (106) or Moksha device (108)." },
+  { "Find Ethical Concerns, Higher States, Moksha and Raksha in the Aughra remains (106) or Moksha device (108).", done = pages(90, 93) },
   { "Talk to Mr Mordaut at the Anachronia base camp." },
 })
 
@@ -414,7 +423,7 @@ G[2410] = single("ORTHEN_MOKSHA_MEMORIES", "Needs 108 Archaeology, 86 Hunter and
 })
 
 G[2411] = single("ORTHEN_SCIENTIST", "Needs 113 Archaeology and Fragmented Memories.", {
-  { "Find The One Above All, Father of Dragons, Raksha Observations and One... Voice... in the xolo mine (113), xolo remains (119) or Saurthen debris (120)." },
+  { "Find The One Above All, Father of Dragons, Raksha Observations and One... Voice... in the xolo mine (113), xolo remains (119) or Saurthen debris (120).", done = pages(94, 97) },
   { "Talk to Mr Mordaut at the Anachronia base camp." },
 })
 
@@ -437,27 +446,27 @@ G[2413] = research("ORTHEN", nil, {
 -- Senntisten ----------------------------------------------------------------------------------
 
 G[3021] = single("SENNTISTEN_EMPTY_CHILDREN", "Needs 66 Archaeology.", {
-  { "Find a warning letter in the marketplace debris (63) and a scrawled note in the gladiator remains (66)." },
+  { "Find a warning letter in the marketplace debris (63) and a scrawled note in the gladiator remains (66).", done = pages(107, 108) },
   { "Study the table in the house at the far south of the Nodon Front.", { 1707, 1218, 0 } },
   { "Complete the research it unlocks: Complete the Pattern, Solve the Puzzle.", DESK },
   { "Talk to Jimmy.", JIMMY },
-  { "Find a bloodstained note in the marketplace debris." },
+  { "Find a bloodstained note in the marketplace debris.", done = pages(111, 111) },
   { "Squeeze through the scaffolding in the south-west corner of Senntisten, and investigate the notes under the chair in the house.", { 1671, 1235, 0 } },
 })
 
 G[3022] = single("SENNTISTEN_NIGHT_THEATRE", "Needs 67 Archaeology and the Crossing that Bridge research, which comes from Secrets of the Inquisition.", {
-  { "Find A critic's review, articles 1 and 2 in the cathedral debris (62), 3 in the Inquisitor remains (64), 4 in the marketplace debris (63) and 5 in the citizen remains (67)." },
+  { "Find A critic's review, articles 1 and 2 in the cathedral debris (62), 3 in the Inquisitor remains (64), 4 in the marketplace debris (63) and 5 in the citizen remains (67).", done = pages(113, 117) },
   { "Talk to Jimmy.", JIMMY },
 })
 
 G[3023] = single("SENNTISTEN_INQUISITION_SECRETS", "Needs 67 Archaeology.", {
-  { "Find the Inquisitor's memoirs: page 1 in the ministry remains (60), 2 in the cathedral debris outside its north-east wall (62), and 3 and 4 in the Inquisitor remains (64). Nothing works before page 2." },
+  { "Find the Inquisitor's memoirs: page 1 in the ministry remains (60), 2 in the cathedral debris outside its north-east wall (62), and 3 and 4 in the Inquisitor remains (64). Nothing works before page 2.", done = pages(98, 101) },
   { "Excavate and restore the four funerary urns: smoke, shadow, blood and ice." },
   { "Activate any of the statues, such as this one in the cathedral. It uses up the urns.", { 1749, 1256, 0 } },
-  { "Go upstairs in the Inquisition Headquarters, just east of the Inquisitor remains, and open only these drawers: BC, E, M, R, T, UV and WX. Page 5 is inside." },
+  { "Go upstairs in the Inquisition Headquarters, just east of the Inquisitor remains, and open only these drawers: BC, E, M, R, T, UV and WX. Page 5 is inside.", done = pages(102, 102) },
   { "Study the scaffolding north of Jimmy, and complete the Crossing that Bridge research. If you cannot see the scaffolding, log out and in.", { 1792, 1310, 0 } },
-  { "Squeeze through the scaffolding and find pages 6 and 7 in the citizen remains (67).", { 1792, 1310, 0 } },
-  { "Find page 8 in the ministry remains in the cathedral. It needs all the earlier pages." },
+  { "Squeeze through the scaffolding and find pages 6 and 7 in the citizen remains (67).", { 1792, 1310, 0 }, done = pages(103, 104) },
+  { "Find page 8 in the ministry remains in the cathedral. It needs all the earlier pages.", done = pages(105, 105) },
   { "Tell the cathedral's north-west statue: Vincit qui se vincit.", { 1749, 1256, 0 } },
   { "Tell its south-east statue: Oderint dum metuant.", { 1767, 1238, 0 } },
   { "Go into the secret chamber and talk to Aurelius." },
@@ -485,20 +494,20 @@ G[3025] = {
 -- Moonrise ------------------------------------------------------------------------------------
 
 G[5003] = single("MOONRISE_SHADOWS", "Needs 52 Archaeology and Secrets of Amberfell.", {
-  { "Find ancient tablets I to IV in the lunar wheel debris (52), arbour rubble (59), weaver's hut debris (66) or shrine debris (75)." },
+  { "Find ancient tablets I to IV in the lunar wheel debris (52), arbour rubble (59), weaver's hut debris (66) or shrine debris (75).", done = pages(123, 126) },
   { "Talk to Utu.", UTU },
 })
 
 G[5004] = single("MOONRISE_INITIATE", "Needs 75 Archaeology and Secrets of Amberfell. Bring cooked meat, a lit white or black candle and a jug of wine.", {
   { "Talk to the ??? south-east of the temple doors, who turns out to be Utu.", UTU },
   { "Inspect an offering bowl west of the temple doors.", { 4442, 3446, 0 } },
-  { "Restore two offering bowls and use one on each damaged bowl.", { 4442, 3446, 0 } },
-  { "Use the cooked meat on the western bowl, the lit candle on the middle one and the jug of wine on the eastern one. Left-clicking the meat eats it." , { 4442, 3446, 0 } },
+  { "Restore two offering bowls and use one on each damaged bowl.", { 4442, 3446, 0 }, done = { { "ARCH_MYSTERY_MOONRISE_INITIATE_BOWL_1_STATE", 1 }, { "ARCH_MYSTERY_MOONRISE_INITIATE_BOWL_2_STATE", 1 } } },
+  { "Use the cooked meat on the western bowl, the lit candle on the middle one and the jug of wine on the eastern one. Left-clicking the meat eats it." , { 4442, 3446, 0 }, done = { { "ARCH_MYSTERY_MOONRISE_INITIATE_BOWL_1_STATE", 2 }, { "ARCH_MYSTERY_MOONRISE_INITIATE_BOWL_2_STATE", 2 }, { "ARCH_MYSTERY_MOONRISE_INITIATE_BOWL_3_STATE", 1 } } },
   { "Talk to Utu.", UTU },
 })
 
 G[5005] = single("MOONRISE_CULT", "Needs 82 Archaeology and Path of the Initiate.", {
-  { "Find ancient tablets V to VIII in the cauldron debris (82) or blood altars (88)." },
+  { "Find ancient tablets V to VIII in the cauldron debris (82) or blood altars (88).", done = pages(127, 130) },
   { "Talk to Utu.", UTU },
 })
 

@@ -122,7 +122,7 @@ G[259] = {
   tip = "Needs The Feud. Opening the small casket is not enough.",
   steps = {
     { text = "Talk to Ali Morrisane in Al Kharid about the rune trade.", at = { 3303, 3211, 0 } },
-    { text = "Talk to Aubury in Varrock about a rune deal, then go back to Ali." },
+    { text = "Talk to Aubury in Varrock about a rune deal, then go back to Ali.", done = { { "ROGUETRADER_RUNES", 3 } } },
     { text = "Work through the locks on the rune caskets until you open a large casket.", at = { 3303, 3211, 0 }, when = { "ROGUETRADER_RUNES", 5 } },
   },
 }

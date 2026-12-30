@@ -129,12 +129,12 @@ local WAY = "A games necklace to the Barbarian Outpost is the quickest way; Otto
 G[307] = {
   tip = WAY .. " Do Fishing first: Herblore and Smithing need it.",
   steps = {
-    { text = "Bring fishing bait or feathers and ask Otto about using a fishing rod.", at = OTTO },
+    { text = "Bring fishing bait or feathers and ask Otto about using a fishing rod.", at = OTTO, done = { { "BRUT_FISHING_R", 1 } } },
     { text = "Search the barbarian bed in his grotto for the barbarian rod." },
-    { text = "Catch fish at the rod spots nearby, at least one a leaping trout or salmon. Gut one and keep the roe for Herblore." },
+    { text = "Catch fish at the rod spots nearby, at least one a leaping trout or salmon. Gut one and keep the roe for Herblore.", done = { { "BRUT_FISHING_R", 2 } } },
     { text = "Ask Otto about fishing rods again.", at = OTTO, when = { "BRUT_FISHING_R", 3 } },
-    { text = "Ask him about his cunning with harpoons.", at = OTTO },
-    { text = "At Catherby beach, use the harpoon option on a cage and harpoon spot and catch a fish bare-handed. This must be on under Settings, Gameplay, Skills & XP, Fishing." },
+    { text = "Ask him about his cunning with harpoons.", at = OTTO, done = { { "BRUT_FISHING_S", 1 } } },
+    { text = "At Catherby beach, use the harpoon option on a cage and harpoon spot and catch a fish bare-handed. This must be on under Settings, Gameplay, Skills & XP, Fishing.", done = { { "BRUT_FISHING_S", 2 } } },
     { text = "Return to Otto and talk about harpoons.", at = OTTO, when = { "BRUT_FISHING_S", 3 } },
   },
 }
@@ -142,8 +142,8 @@ G[307] = {
 G[308] = {
   tip = WAY .. " The rod part of Barbarian Fishing comes first.",
   steps = {
-    { text = "Ask Otto about the secret knowledge of Herblore.", at = OTTO },
-    { text = "Use roe on a 2-dose attack potion to make an attack mix. A bought 4-dose one works after two sips." },
+    { text = "Ask Otto about the secret knowledge of Herblore.", at = OTTO, done = { { "BRUT_HERB_POTION", 1 } } },
+    { text = "Use roe on a 2-dose attack potion to make an attack mix. A bought 4-dose one works after two sips.", done = { { "BRUT_HERB_POTION", 2 } } },
     { text = "Give the attack mix to Otto and talk about Herblore.", at = OTTO, when = { "BRUT_HERB_POTION", 3 } },
   },
 }
@@ -151,12 +151,12 @@ G[308] = {
 G[306] = {
   tip = WAY .. " You have to kill a mithril dragon, so bring combat gear and antifire.",
   steps = {
-    { text = "Ask Otto for his Firemaking wisdom. Bring an ordinary wooden bow, strung and not acadia, and oak logs.", at = OTTO },
-    { text = "Use the bow on the oak logs in your backpack. There is an oak tree to the north." },
+    { text = "Ask Otto for his Firemaking wisdom. Bring an ordinary wooden bow, strung and not acadia, and oak logs.", at = OTTO, done = { { "BRUT_FIRE", 1 } } },
+    { text = "Use the bow on the oak logs in your backpack. There is an oak tree to the north.", done = { { "BRUT_FIRE", 2 } } },
     { text = "Tell Otto, and ask what follows.", at = OTTO, when = { "BRUT_FIRE", 3 } },
     { text = "Dive into the whirlpool north-east of Otto. In the cavern, hop down the rough hewn steps and climb the stairs to the second level." },
     { text = "Kill a mithril dragon for chewed bones. The first kill during this training always drops them; mangled bones do not finish it." },
-    { text = "With the bones and any logs, build a pyre ship on the small grey rocks on the northern shore, beside the whirlpool pier. Arctic pine logs also complete Pyre At Will." },
+    { text = "With the bones and any logs, build a pyre ship on the small grey rocks on the northern shore, beside the whirlpool pier. Arctic pine logs also complete Pyre At Will.", done = { { "BRUT_CRAFT_SHIP", 2 } } },
     { text = "Talk to Otto about Firemaking once more.", at = OTTO, when = { "BRUT_CRAFT_SHIP", 3 } },
   },
 }
@@ -165,10 +165,10 @@ G[309] = {
   tip = WAY .. " Needs Tai Bwo Wannai Trio with its rewards claimed, and Barbarian Fishing first.",
   steps = {
     { text = "Bring two of the same bar and two matching logs: bronze and normal, iron and oak, steel and willow, mithril and maple, or adamant and yew. The wiki says rune bars do not work." },
-    { text = "Ask Otto about the use of spears.", at = OTTO },
-    { text = "Make exactly one spear on the barbarian anvil by the grotto. If a scroll of efficiency saves the bar, make another before going on." },
+    { text = "Ask Otto about the use of spears.", at = OTTO, done = { { "BRUT_SMITH_SPEAR", 1 } } },
+    { text = "Make exactly one spear on the barbarian anvil by the grotto. If a scroll of efficiency saves the bar, make another before going on.", done = { { "BRUT_SMITH_SPEAR", 2 } } },
     { text = "Talk to Otto about spears, then ask about the one-handed ones.", at = OTTO, when = { "BRUT_SMITH_SPEAR", 3 } },
-    { text = "Make a hasta on the barbarian anvil." },
+    { text = "Make a hasta on the barbarian anvil.", done = { { "BRUT_SMITH_HASTA", 2 } } },
     { text = "Talk to Otto about one-handed spears.", at = OTTO, when = { "BRUT_SMITH_HASTA", 3 } },
   },
 }

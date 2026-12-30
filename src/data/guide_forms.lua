@@ -10,7 +10,18 @@ local function when(id, n)
   return { t.vars[1], t.need or 1, bit = t.bit }, t.text
 end
 
----Steps in order. Each is a text, or { text, at = { x, z, level }, t = n } where n is the check that ticks it.
+---Some of an achievement's checks, for a step that is done once all of them are.
+---@param id integer
+---@param first integer
+---@param last integer
+function Forms.checks(id, first, last)
+  local out = {}
+  for n = first, last do out[#out + 1] = when(id, n) end
+  return out
+end
+
+---Steps in order. Each is a text, or { text, at = { x, z, level }, t = n } where n is the check that ticks it,
+---or done = { ... } as in src/guides.lua.
 ---With a single check, the last step gets it.
 ---@param id integer
 ---@param steps (string|table)[]
@@ -22,7 +33,7 @@ function Forms.walk(id, steps, tip)
     local n = s.t or (i == #steps and #tests == 1 and 1 or nil)
     local w
     if n then w = when(id, n) end
-    out[i] = { text = s[1], at = s.at, when = w }
+    out[i] = { text = s[1], at = s.at, done = s.done, when = w }
   end
   return { tip = tip, steps = out }
 end

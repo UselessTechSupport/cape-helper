@@ -174,8 +174,18 @@ check(db.ticked.a1842[1] == 1, "and the tick is saved")
 click("Reset steps")
 check(shows("1. > Climb down the tree roots"), "and reset")
 for _, c in ipairs({ 1, 1783, 1784, 1785 }) do
-  for _, f in ipairs({ "next", "todo", "locked", "done" }) do Window.setCape(c) Window.setFilter(f) end
+  for _, f in ipairs({ "next", "claim", "todo", "locked", "done" }) do Window.setCape(c) Window.setFilter(f) end
 end
+local claim = find(top, "Claimable")[1]
+local doneButton = find(top, "Done")[1]
+while doneButton.parent.parent ~= claim.parent.parent do doneButton = doneButton.parent end
+check(doneButton.parent.x + doneButton.parent.width <= 720 - 24, "the filter buttons fit the window")
+Window.setCape(1784)
+click("Claimable")
+vars.ELFCITY_ME3_LAMP_SMITHING = 101
+tick(400)
+check(shows("Uncorrupted Ore  [claim]  [guide]"), "finished work turns up under Claimable")
+Window.setFilter("done")
 Window.pick(446)
 check(shows("...and 1361 more"), "a very long checklist is capped")
 local before = live

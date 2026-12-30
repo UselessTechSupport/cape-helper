@@ -10,7 +10,7 @@ G[2369] = walk(2369, { "Restore every Saradominist artefact from the Everlight d
 
 G[2101] = walk(2101, {
   { "Ask lead archaeologist Abigail at the Ullek ruins about the research. The notes only drop after that.", at = { 3409, 2812, 1 } },
-  "Collect all 19 scabarite notes, which are monster drops. Your list below shows which are still missing.",
+  { "Collect all 19 scabarite notes, which are monster drops. Your list below shows which are still missing.", done = Forms.checks(2101, 2, 20) },
   { "Give the finished research to Abigail.", at = { 3409, 2812, 1 }, t = 1 },
 }, "If Abigail refuses, talk to the High Priest of Scabaras. You may have missed the notes given out during the quest.")
 
@@ -38,7 +38,7 @@ G[4935] = parts(4935, {
 }, "Return the finished book to Raz in the hut.")
 
 G[2103] = walk(2103, {
-  "Train at the skilling spots in the Empty Throne Room until you get a Senntisten scroll. Empowered resources are much better for it.",
+  { "Train at the skilling spots in the Empty Throne Room until you get a Senntisten scroll. Empowered resources are much better for it.", done = { { "FOTG2_DIGSITE_RELICS_COLLECTED", 4 } } },
   "Give each scroll to Celia Diggory at the top of the room to be translated. Four different ones in all.",
 })
 
@@ -49,7 +49,7 @@ G[3243] = walk(3243, { "Finish the Tortle Combat miniquest.", "Enter the Abyss w
 G[265] = walk(265, {
   { "Bring the Odd Old Man, at the quarry west of Paterdomus, all 27 bones on the Rag and Bone Man wish list. Clean them with 27 pots of vinegar and 27 sets of logs. 40 Slayer.", t = 1 },
   { "Finish the Fur 'n Seek wish list, on the wall of the same shack. 78 Slayer.", t = 2 },
-  "Defeat the skeletal horror once.",
+  { "Defeat the skeletal horror once.", done = { { "RAG2_FIGHT_COMPLETE", 1 } } },
   { "Have the Odd Old Man rebuild it.", t = 3 },
 }, "The list on the shack shows the bones you still need. You can hand them in a few at a time.")
 
@@ -138,7 +138,7 @@ G[3245] = walk(3245, {
 }, "If you already have one, dismiss it and take it again.")
 
 G[2108] = walk(2108, {
-  "Collect 110 unique souls and put them in the chest at the centre of the sunken pyramid.",
+  { "Collect 110 unique souls and put them in the chest at the centre of the sunken pyramid.", done = { { "SLAYER_POD_MURALS_VISIBLE", 6 } } },
   "Look at each mural when it is uncovered and finish the talk with Faiza. The next one only opens after that.",
 }, "The Slayer Codex shows how many souls you have.")
 
@@ -185,11 +185,11 @@ G[3514] = parts(3514, {
 
 G[4926] = walk(4926, {
   "Talk to Banker Nathan at the bank in Wendlewick, then ask Adam about the trade venture.",
-  "Go far north and talk to Geva. Light the beacon on the peak north of there.",
+  { "Go far north and talk to Geva. Light the beacon on the peak north of there.", done = { { "WENDLE_EXPLORATION_BANK_LOOKOUT_SUBQUEST", 3 } } },
   { "Tell Adam.", t = 1 },
-  "Talk to Maya at the fish farm.",
-  { "Push Maya's boat into the river, between Hollow Hill and the Wendlewick (Farm) canoe station.", at = { 4349, 3374, 0 } },
-  { "Find it on the beach east of Maya and repair it with 30 iron nails. Better nails do not work.", at = { 4129, 3295, 0 } },
+  { "Talk to Maya at the fish farm.", done = { { "WENDLE_EXPLORATION_BANK_BOAT_SUBQUEST", 1 } } },
+  { "Push Maya's boat into the river, between Hollow Hill and the Wendlewick (Farm) canoe station.", at = { 4349, 3374, 0 }, done = { { "WENDLE_EXPLORATION_BANK_BOAT_SUBQUEST", 2 } } },
+  { "Find it on the beach east of Maya and repair it with 30 iron nails. Better nails do not work.", at = { 4129, 3295, 0 }, done = { { "WENDLE_EXPLORATION_BANK_BOAT_SUBQUEST", 4 } } },
   { "Talk to Maya, and to Adam again.", t = 2 },
   { "Tell Nathan.", t = 3 },
 })

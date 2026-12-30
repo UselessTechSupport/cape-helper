@@ -1,7 +1,7 @@
 -- From the plugin folder: lua tests/run.lua
 package.path = "./?.lua;" .. package.path
 
-local progress, vars, quests, levels = {}, {}, {}, {}
+local progress, vars, quests, levels, db = {}, {}, {}, {}, {}
 local missing = {}
 config = {
   Achievement = setmetatable({}, { __index = function(_, k)
@@ -18,6 +18,7 @@ var = { VarPlayer = setmetatable({}, { __index = function(_, k)
   if k == "FromID" then return function(i) return not missing[i] and { value = vars[i] or 0 } or nil end end
   return { value = vars[k] or 0 }
 end }) }
+PersistentDB = { GetStructuredData = function(_, k) return db[k] end, SetStructuredData = function(_, k, v) db[k] = v return true end }
 Player = { IsAvailable = function() return true end, GetLevelUncapped = function(s) return levels[s] or 1 end }
 
 local State, Scanner = require("src/state"), require("src/scanner")
@@ -27,7 +28,7 @@ local Data = require("src/data/achievements")
 local ran, failed = 0, 0
 local function clear(t) for k in pairs(t) do t[k] = nil end end
 local function test(name, fn)
-  for _, t in ipairs({ progress, vars, quests, levels, missing }) do clear(t) end
+  for _, t in ipairs({ progress, vars, quests, levels, db, missing }) do clear(t) end
   Scanner.reset()
   ran = ran + 1
   local ok, err = pcall(fn)
@@ -272,6 +273,55 @@ test("up next puts the nearest to finished first and hides done and locked", fun
   eq(#found, 1); eq(found[1].id, 394)
 end)
 
+test("claimable lists finished work with only the claim left, and tags it", function()
+  for s = 0, 28 do levels[s] = 120 end
+  local function listed(id)
+    scan()
+    local rows, tag = View.rows(1784, "claim", ""), nil
+    for _, r in ipairs(rows) do if r.id == id then tag = r.label:find("[claim]", 1, true) ~= nil end end
+    return tag
+  end
+  setmetatable(quests, { __index = function() return { hasFinishedQuest = true } end })
+  vars.ELFCITY_ME3_LAMP_SMITHING = 100
+  eq(listed(2040), nil, "ore still to smelt")
+  vars.ELFCITY_ME3_LAMP_SMITHING = 101
+  eq(listed(2040), true, "only the lamp left")
+  eq(#View.rows(1784, "claim", "[claim]") > 0, true, "the tag can be searched")
+  levels[14] = 80
+  eq(listed(2040), true, "the work counts whatever the level says")
+  progress[config_(2040)] = -2
+  eq(listed(2040), nil, "claimed")
+  -- a step ticked by hand counts too, at once
+  eq(Scanner.claim[3347], false, "urn not filled")
+  db.ticked = { a3347 = { 1, 2 } }
+  Scanner.check(3347)
+  eq(Scanner.claim[3347], true, "urn filled")
+  setmetatable(quests, nil)
+end)
+
+test("one-step claims wait for what they need, and every claim is in a cape with a guide", function()
+  scan()
+  eq(Scanner.claim[2145], false, "Cook's Assistant not done")
+  setmetatable(quests, { __index = function() return { hasFinishedQuest = true } end })
+  scan()
+  eq(Scanner.claim[2145], true, "Cook's Assistant done")
+  setmetatable(quests, nil)
+  local inCape, seen = {}, {}
+  for _, c in ipairs(View.CAPES) do for _, id in ipairs(State.leaves(c.id)) do inCape[id] = true end end
+  for _, id in ipairs(require("src/claims").ids) do
+    if not inCape[id] or not Guides.get(id) or seen[id] then error("claim " .. id) end
+    seen[id] = true
+    if #Guides.get(id).steps == 1 and #State.prerequisites(id) == 0 then error("nothing holds back " .. id) end
+  end
+end)
+
+test("the search finds the tags", function()
+  scan()
+  local rows, total = View.rows(1784, "todo", "[guide]")
+  if total == 0 then error("no guides found") end
+  for _, r in ipairs(rows) do if not Guides.get(r.id) then error("no guide: " .. r.label) end end
+end)
+
 test("the scan reports news only when something changed", function()
   scan()
   local v = Scanner.version
@@ -304,6 +354,54 @@ test("guide steps follow vars, and hand-ticked ones follow later steps", functio
   vars.DINO_HERB_BAG_UNLOCKED = 1
   _, current = Guides.evaluate(1842, {}, State.varValue)
   eq(current, 3)
+end)
+
+test("finished work shows the claim as the next step", function()
+  local function at(id) local _, current = Guides.evaluate(id, {}, State.varValue) return current end
+  local function with(set, id, expected)
+    for name, v in pairs(set) do vars[name] = v end
+    eq(at(id), expected, "step of " .. id)
+    for name in pairs(set) do vars[name] = 0 end
+  end
+  with({ ELFCITY_ME3_LAMP_SMITHING = 100 }, 2040, 1)
+  with({ ELFCITY_ME3_LAMP_SMITHING = 101 }, 2040, 2)
+  with({ ELFCITY_ME3_LAMP_SMITHING = 102 }, 2040, nil)
+  -- a page short, then all four: bits 30 and 31 of one var, 0 and 1 of the next
+  with({ BOOK_UNLOCK_3 = 3 << 30, BOOK_UNLOCK_4 = 1 }, 2411, 1)
+  with({ BOOK_UNLOCK_3 = 3 << 30, BOOK_UNLOCK_4 = 3 }, 2411, 2)
+  with({ BOOK_UNLOCK_3 = -(1 << 30), BOOK_UNLOCK_4 = 3 }, 2411, 2)
+  -- any difficulty will do
+  with({ ELFCITY_SLAYER_PERSONAL_BEST_GOLD = 20 }, 2023, 3)
+  -- grown and checked, but not a tree still to be checked
+  local trees = { FARMING_SPIRIT_TREE_VARBIT_1 = 20, FARMING_SPIRIT_TREE_VARBIT_2 = 20, FARMING_SPIRIT_TREE_VARBIT_3 = 20, FARMING_SPIRIT_TREE_VARBIT_4 = 44 }
+  with(trees, 2019, 5)
+  trees.FARMING_SPIRIT_TREE_VARBIT_4 = 20
+  with(trees, 2019, 6)
+  -- the boat does not vouch for the beacon while Adam still waits to hear of it
+  local bank = { WENDLE_EXPLORATION_BANK_BOAT_SUBQUEST = 4, WENDLE_EXPLORATION_BANK_LOOKOUT_SUBQUEST = 2 }
+  with(bank, 4926, 2)
+  bank.WENDLE_EXPLORATION_BANK_LOOKOUT_SUBQUEST = 3
+  with(bank, 4926, 3)
+  -- the hand tick still works
+  local _, current = Guides.evaluate(2040, { [1] = true }, State.varValue)
+  eq(current, 2, "ticked by hand")
+end)
+
+test("every work check has a var and a value, on a step before the last", function()
+  local seen = 0
+  for id, g in pairs(Guides.all()) do
+    for n, s in ipairs(g.steps) do
+      if s.done then
+        seen = seen + 1
+        local where = id .. " step " .. n
+        if s.when or n == #g.steps or #s.done == 0 then error(where) end
+        for _, c in ipairs(s.done) do
+          if type(c[1]) ~= "string" or type(c[2]) ~= "number" or (c.bit and c[2] ~= 1) then error(where .. " check") end
+        end
+      end
+    end
+  end
+  eq(seen > 50, true, "work checks seen")
 end)
 
 test("collecting steps follow one bit each, or a tick", function()

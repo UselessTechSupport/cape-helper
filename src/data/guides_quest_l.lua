@@ -12,8 +12,8 @@ G[3431] = walk(3431, {
 })
 
 G[2177] = walk(2177, {
-  "Go to the underground pig pens at the Falador farm and upgrade the pig machine to tier 2. 3 oak planks, 2 steel bars and 3 nails, with 44 Construction, Crafting and Summoning.",
-  "Upgrade it to tier 3. 3 teak planks, 2 mithril bars and 3 nails, with 84 in the same skills.",
+  { "Go to the underground pig pens at the Falador farm and upgrade the pig machine to tier 2. 3 oak planks, 2 steel bars and 3 nails, with 44 Construction, Crafting and Summoning.", done = { { "QUEST_BACON_TUNNEL_STATE", 9 } } },
+  { "Upgrade it to tier 3. 3 teak planks, 2 mithril bars and 3 nails, with 84 in the same skills.", done = { { "QUEST_BACON_TUNNEL_STATE", 12 } } },
   "If it does not complete, change the type of the machine.",
 }, "Planks in a plank box do not count.")
 
@@ -56,7 +56,7 @@ G[2181] = walk(2181, {
 
 G[3156] = walk(3156, { "In the Zamorakian Undercity, attack the Berserk Archaeologist, pick up the journal that is thrown at you, and read it." }, "Story mode counts.")
 
-G[3225] = walk(3225, { "Defeat Kolodion at the Mage Arena.", "Collect a god staff." })
+G[3225] = walk(3225, { { "Defeat Kolodion at the Mage Arena.", done = { { "MAGEARENA", 6 } } }, "Collect a god staff." })
 
 G[2182] = parts(2182, {
   "use a dose of Serum 208 on Razmire Keelgan in Mort'ton.",
@@ -222,8 +222,14 @@ G[3123] = walk(3123, {
 
 G[2031] = walk(2031, { "With 89 Farming, talk to Glouron near the spirit tree in Prifddinas." }, "Needs Plague's End and The Prisoner of Glouphrie.")
 
+-- every memory fragment of the three chapters, a var each
+local fragments = {}
+for chapter, count in ipairs({ 21, 20, 20 }) do
+  for i = 1, count do fragments[#fragments + 1] = { ("TNS_ROOM%d_%d"):format(chapter, i), 1 } end
+end
+
 G[2200] = walk(2200, {
-  "Give in the Shard of the Needle, then type keywords from The Needle Skips until every memory fragment of every chapter is found. The wiki's quest page lists words that work.",
+  { "Give in the Shard of the Needle, then type keywords from The Needle Skips until every memory fragment of every chapter is found. The wiki's quest page lists words that work.", done = fragments },
   "Leave the quest area and claim the reward from Megan.",
 }, "You do not need every keyword, only every fragment. The completion message often does not appear.")
 
@@ -285,7 +291,7 @@ G[2203] = walk(2203, {
 
 G[3332] = walk(3332, {
   "Do the Nom-Nom-Nom-Nom special research, which comes up during Tomes of the Warlock.",
-  { "With a spade, dig 1 tile north of the dead tree at the south-east corner of the Necromancer Tower (fairy ring DJP).", at = { 2677, 3234, 0 } },
+  { "With a spade, dig 1 tile north of the dead tree at the south-east corner of the Necromancer Tower (fairy ring DJP).", at = { 2677, 3234, 0 }, done = { { "QUEST_NECROMANCY_WARLOCK_RASIAL_STATE", 1 } } },
   "Talk to Rasial.",
 }, "A tool leprechaun outside the monastery to the west has a spade.")
 

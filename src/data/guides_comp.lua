@@ -300,7 +300,7 @@ G[2023] = {
   tip = "Any difficulty and a trial run will do. It is a safe death, and the bank chest outside can be used mid-run.",
   steps = {
     { text = "Talk to Morvran in Prifddinas and start Rush of Blood (85 Slayer).", at = { 2194, 3327, 0 } },
-    { text = "Clear wave 20, so that you reach 21. Bring two or three combat styles." },
+    { text = "Clear wave 20, so that you reach 21. Bring two or three combat styles.", done = { any = true, { "ELFCITY_SLAYER_PERSONAL_BEST_BRONZE", 20 }, { "ELFCITY_SLAYER_PERSONAL_BEST_SILVER", 20 }, { "ELFCITY_SLAYER_PERSONAL_BEST_GOLD", 20 }, { "ELFCITY_SLAYER_PERSONAL_BEST_PLATINUM", 20 } } },
     { text = "Claim the Slayer lamp from Morvran.", at = { 2194, 3327, 0 }, when = { "ELFCITY_ME3_LAMP_SLAYER", 1 } },
   },
 }
@@ -416,11 +416,11 @@ G[2071] = {
 G[2019] = {
   tip = "The third and fourth trees only become possible after two are checked and Glouron knows.",
   steps = {
-    { text = "Plant a spirit tree at Brimhaven, and check its health when it is grown.", at = { 2802, 3203, 0 } },
-    { text = "Do the same at Port Sarim.", at = { 3060, 3258, 0 } },
+    { text = "Plant a spirit tree at Brimhaven, and check its health when it is grown.", at = { 2802, 3203, 0 }, done = { { "FARMING_SPIRIT_TREE_VARBIT_3", 20, most = 20 } } },
+    { text = "Do the same at Port Sarim.", at = { 3060, 3258, 0 }, done = { { "FARMING_SPIRIT_TREE_VARBIT_1", 20, most = 20 } } },
     { text = "Tell Glouron in Prifddinas.", at = { 2274, 3372, 0 } },
-    { text = "Plant and check one on Etceteria.", at = { 2613, 3858, 0 } },
-    { text = "Plant and check one at Manor Farm.", at = { 2659, 3383, 0 } },
+    { text = "Plant and check one on Etceteria.", at = { 2613, 3858, 0 }, done = { { "FARMING_SPIRIT_TREE_VARBIT_2", 20, most = 20 } } },
+    { text = "Plant and check one at Manor Farm.", at = { 2659, 3383, 0 }, done = { { "FARMING_SPIRIT_TREE_VARBIT_4", 20, most = 20 } } },
     { text = "With all four grown, claim the Farming lamp from Glouron.", at = { 2274, 3372, 0 }, when = { "ELFCITY_ME3_LAMP_FARMING", 1 } },
   },
 }
@@ -479,7 +479,7 @@ G[2037] = {
   tip = "You get a crystal seed back for each. Partly used weapons are refused: they must be at 100% charge.",
   steps = {
     { text = "Buy or make a crystal staff, orb, wand and ward. From seeds they take 1,875 harmonic dust in all." },
-    { text = "Use them on Lady Ithell in Prifddinas, one at a time.", at = { 2176, 3345, 0 } },
+    { text = "Use them on Lady Ithell in Prifddinas, one at a time.", at = { 2176, 3345, 0 }, done = { { "ELFCITY_ME3_ITHELL_MAGIC_STAFF", 1 }, { "ELFCITY_ME3_ITHELL_MAGIC_WAND", 1 }, { "ELFCITY_ME3_ITHELL_MAGIC_ORB", 1 }, { "ELFCITY_ME3_ITHELL_MAGIC_SHIELD", 1 } } },
     { text = "Talk to her again and ask if there is anything else you can do, for the Magic lamp.", at = { 2176, 3345, 0 }, when = { "ELFCITY_ME3_LAMP_MAGIC", 1 } },
   },
 }
@@ -487,7 +487,7 @@ G[2037] = {
 G[2040] = {
   tip = "You do not need the 89 Mining the game lists: the crystal chest gives corrupted ore too.",
   steps = {
-    { text = "Get 100 corrupted ore and smelt it in the Trahaearn furnace in Prifddinas." },
+    { text = "Get 100 corrupted ore and smelt it in the Trahaearn furnace in Prifddinas.", done = { { "ELFCITY_ME3_LAMP_SMITHING", 101 } } },
     { text = "Claim the Smithing lamp from Lady Trahaearn.", at = { 2221, 3298, 0 }, when = { "ELFCITY_ME3_LAMP_SMITHING", 102 } },
   },
 }

@@ -3,13 +3,14 @@ local Guides = require("src/guides")
 local Journey = require("src/journey")
 local Scanner = require("src/scanner")
 local State = require("src/state")
+local Ticks = require("src/ticks")
 local UnifiedLogs = require("src/unifiedlogs")
 local View = require("src/view")
 
 local W, H, LEFT = 720, 470, 320
 local COMPACT_W = 400 -- the detail side alone, to sit beside another window
 local BUTTON_ROW = 34
-local POS_KEY, TICK_KEY, PICK_KEY = "window", "ticked", "picked"
+local POS_KEY, PICK_KEY = "window", "picked"
 
 ---@class Window
 local Window = {}
@@ -23,27 +24,6 @@ local compact, follow, followed, journeyCape = false, true, nil, nil -- journeyC
 local shownDetail, shownVersion
 
 local function layer() return ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__PLUGIN_BUILD_LAYER_TOP) end
-
-local function ticks()
-  local all = PersistentDB:GetStructuredData(TICK_KEY)
-  return type(all) == "table" and all or {}
-end
-
-local function ticksFor(achievement)
-  local out = {}
-  for _, i in ipairs(ticks()["a" .. achievement] or {}) do out[i] = true end
-  return out
-end
-
-local function setTick(achievement, step, on)
-  local all, set = ticks(), ticksFor(achievement)
-  set[step] = on or nil
-  local steps = {}
-  for i in pairs(set) do steps[#steps + 1] = i end
-  table.sort(steps)
-  all["a" .. achievement] = steps
-  PersistentDB:SetStructuredData(TICK_KEY, all)
-end
 
 local function save()
   if win and win.root then PersistentDB:SetStructuredData(POS_KEY, { x = win.root.x, y = win.root.y }) end
@@ -79,7 +59,7 @@ local function currentStep()
   if not picked then return nil end
   local guide = Guides.get(picked)
   if not guide or State.isDone(picked) then return nil end
-  local _, current = Guides.evaluate(picked, ticksFor(picked), State.varValue)
+  local _, current = Guides.evaluate(picked, Ticks.get(picked), State.varValue)
   return current, current and guide.steps[current]
 end
 
@@ -88,7 +68,7 @@ local function drawArrow()
   Arrow.set(tracking and step and step.at or nil)
 end
 
-local drawDetail
+local drawDetail, drawAll
 
 local function drawActions()
   for _, b in ipairs(actionButtons) do b:Destroy() end
@@ -122,12 +102,14 @@ local function drawActions()
     drawDetail(true)
   end) end
   if step and (not step.when or step.tick) then add("Step done", function()
-    setTick(picked, current, true)
-    drawDetail(true)
+    Ticks.set(picked, current, true)
+    Scanner.check(picked)
+    drawAll()
   end) end
-  if next(ticksFor(picked)) then add("Reset steps", function()
-    for i in pairs(ticksFor(picked)) do setTick(picked, i, false) end
-    drawDetail(true)
+  if next(Ticks.get(picked)) then add("Reset steps", function()
+    for i in pairs(Ticks.get(picked)) do Ticks.set(picked, i, false) end
+    Scanner.check(picked)
+    drawAll()
   end) end
 end
 
@@ -135,7 +117,7 @@ end
 function drawDetail(force)
   drawArrow()
   if not win or win.root.hidden then return end
-  local lines = picked and View.detail(picked, ticksFor(picked)) or { { text = "Pick something on the left." } }
+  local lines = picked and View.detail(picked, Ticks.get(picked)) or { { text = "Pick something on the left." } }
   local key = {}
   for i, l in ipairs(lines) do key[i] = l.text end
   key = table.concat(key, "\n")
@@ -173,7 +155,7 @@ local function applyLayout()
   summary.hidden, count.hidden = compact, compact
 end
 
-local function drawAll()
+function drawAll()
   if not win or win.root.hidden then return end
   shownVersion = Scanner.version
   applyLayout()

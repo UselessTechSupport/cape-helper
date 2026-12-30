@@ -17,34 +17,42 @@ View.CAPES = {
 
 View.FILTERS = {
   { id = "next", label = "Up next" },
+  { id = "claim", label = "Claimable" },
   { id = "todo", label = "To do" },
   { id = "locked", label = "Locked" },
   { id = "done", label = "Done" },
 }
 
-local COLOUR = { done = 0x7FBF6AFF, ready = 0xE7D7B0FF, locked = 0xC0705AFF, unknown = 0x99958DFF }
+local COLOUR = { done = 0x7FBF6AFF, ready = 0xE7D7B0FF, locked = 0xC0705AFF, unknown = 0x99958DFF, claim = 0xF2C66DFF }
 View.COLOUR = COLOUR
 
-local function matches(filter, status)
+local function matches(filter, status, claim)
+  if filter == "claim" then return claim == true end
   if filter == "next" then return status == State.READY end
   if filter == "todo" then return status == State.READY or status == State.LOCKED or status == State.UNKNOWN end
   return status == filter
 end
 
----Rows for the list. "Up next" looks inside the parts and puts the nearest to finished first.
+---The tags after a name, which the search finds too.
+local function tags(id)
+  return (Scanner.claim[id] and "  [claim]" or "") .. (Guides.get(id) and "  [guide]" or "")
+end
+
+---Rows for the list. "Up next" and "Claimable" look inside the parts. The nearest to finished comes first.
 ---@param root integer
 ---@param filter string
 ---@param search string?
 ---@return table[] rows
 ---@return integer total how many matched, before the cap
 function View.rows(root, filter, search)
-  local ids = filter == "next" and State.leaves(root) or State.get(root).children or {}
+  local ids = (filter == "next" or filter == "claim") and State.leaves(root) or State.get(root).children or {}
   search = search and search:lower():match("^%s*(.-)%s*$") or ""
   local found = {}
   for order, id in ipairs(ids) do
     local a, status = State.get(id), Scanner.status[id]
-    if a and matches(filter, status) and (search == "" or a.name:lower():find(search, 1, true)) then
-      found[#found + 1] = { id = id, order = order, name = a.name, status = status, fraction = Scanner.fraction[id] or 0, guide = Guides.get(id) ~= nil, help = Guides.get(id) ~= nil or a.children ~= nil }
+    local label = a and a.name .. tags(id)
+    if a and matches(filter, status, Scanner.claim[id]) and (search == "" or label:lower():find(search, 1, true)) then
+      found[#found + 1] = { id = id, order = order, label = label, status = status, claim = Scanner.claim[id], fraction = Scanner.fraction[id] or 0, help = Guides.get(id) ~= nil or a.children ~= nil }
     end
   end
   if filter ~= "done" then
@@ -57,10 +65,9 @@ function View.rows(root, filter, search)
   local rows = {}
   for i = 1, math.min(#found, View.MAX_ROWS) do
     local r = found[i]
-    local label = r.name
-    if r.guide then label = label .. "  [guide]" end
+    local label = r.label
     if r.status ~= State.DONE and r.fraction > 0 then label = ("%s  %d%%"):format(label, math.floor(r.fraction * 100)) end
-    rows[i] = { id = r.id, label = label, colour = COLOUR[r.status] }
+    rows[i] = { id = r.id, label = label, colour = r.claim and COLOUR.claim or COLOUR[r.status] }
   end
   return rows, #found
 end
@@ -124,7 +131,7 @@ function View.detail(id, ticked)
     if guide.tip then lines[#lines + 1] = { text = "Tip: " .. guide.tip, colour = COLOUR.unknown } end
     for i, s in ipairs(guide.steps) do
       local mark = done[i] and "Done: " or (i == current and "> " or "")
-      lines[#lines + 1] = { text = ("%d. %s%s"):format(i, mark, s.text), colour = done[i] and COLOUR.done or (i == current and 0xF2C66DFF or COLOUR.ready) }
+      lines[#lines + 1] = { text = ("%d. %s%s"):format(i, mark, s.text), colour = done[i] and COLOUR.done or (i == current and COLOUR.claim or COLOUR.ready) }
       if s.show and not done[i] then
         for _, show in ipairs(s.show) do
           lines[#lines + 1] = { text = ("   %s: %s"):format(show[1], tostring(State.varValue(show[2]) or "?")), colour = COLOUR.unknown }

@@ -9,12 +9,12 @@ local G = {}
 G[3612] = walk(3612, { "Search the papers on the table in the centre of the Scabarite Cavern, and read the scruffy note." })
 
 G[3224] = walk(3224, {
-  { "Talk to the Curator north of the Burthorpe lodestone.", at = { 2898, 3553, 0 } },
-  { "Find Johanhus next to the research notes in the Exam Centre, near the Archaeology Guild.", at = { 3360, 3357, 0 } },
-  "Go back to the Curator and finish the talk twice. Do that after every place, or Johanhus will not be at the next one.",
-  { "Find Johanhus north of the hunting expert in the Feldip Hills (fairy ring AKS, or north from the Oo'glog lodestone).", at = { 2530, 2948, 0 } },
-  "Find him in the cathedral in Senntisten. The Pontifex shadow ring teleports right next to him.",
-  "Find him in the Nodon Front, east of K'ril Tsutsaroth. The dragonkin there attack unless you wear the Shard of Erebus.",
+  { "Talk to the Curator north of the Burthorpe lodestone.", at = { 2898, 3553, 0 }, done = { { "RUNEPASS_7_LORE_STATE", 1 } } },
+  { "Find Johanhus next to the research notes in the Exam Centre, near the Archaeology Guild.", at = { 3360, 3357, 0 }, done = { { "RUNEPASS_7_LORE_STATE", 2 } } },
+  { "Go back to the Curator and finish the talk twice. Do that after every place, or Johanhus will not be at the next one.", done = { { "RUNEPASS_7_LORE_STATE", 4 } } },
+  { "Find Johanhus north of the hunting expert in the Feldip Hills (fairy ring AKS, or north from the Oo'glog lodestone).", at = { 2530, 2948, 0 }, done = { { "RUNEPASS_7_LORE_STATE", 5 } } },
+  { "Find him in the cathedral in Senntisten. The Pontifex shadow ring teleports right next to him.", done = { { "RUNEPASS_7_LORE_STATE", 8 } } },
+  { "Find him in the Nodon Front, east of K'ril Tsutsaroth. The dragonkin there attack unless you wear the Shard of Erebus.", done = { { "RUNEPASS_7_LORE_STATE", 11 } } },
   "Talk to the Curator one last time.",
 }, "Finishing City of Senntisten first is recommended, but not needed.")
 
@@ -43,7 +43,7 @@ G[4033] = walk(4033, { "Find and read the aged journal in Daemonheim." }, "The a
 
 G[2113] = walk(2113, {
   { "Talk to Ali Morrisane in Al Kharid. You can do the three parts in any order.", at = { 3303, 3211, 0 } },
-  "Runes. Talk to Aubury in Varrock about the rune deal and return to Ali.",
+  { "Runes. Talk to Aubury in Varrock about the rune deal and return to Ali.", done = { { "ROGUETRADER_RUNES", 3 } } },
   { "Open a large casket for Ali with Examine Lock. It is a sudoku with runes, and forcing or picking it always fails. A small casket can be forced or picked.", t = 1 },
   "Blackjacks. Bet the blackjack seller in Pollnivneach that he cannot knock you out in two hits, take both hits, and return to Ali.",
   { "Ask the seller again, choose the cunning plan, pay the Street Urchin 100 coins, talk to the seller after the cutscene, and return to Ali.", t = 2 },
@@ -53,7 +53,7 @@ G[2113] = walk(2113, {
 
 G[316] = walk(316, {
   "Get court summons one at a time. Pickpocketing Al Kharid warriors is a fast way, at 25 Thieving.",
-  { "Win each of the sixteen cases once at the Seers' Village courthouse. Destroy a summons for a case you already did to be able to get another.", at = { 2732, 3469, 0 } },
+  { "Win each of the sixteen cases once at the Seers' Village courthouse. Destroy a summons for a case you already did to be able to get another.", at = { 2732, 3469, 0 }, done = Forms.checks(316, 1, 16) },
   { "Claim the gavel and 'the Detective' title from the clerk.", at = { 2732, 3469, 0 }, t = 17 },
 }, "Some cases only drop once you have done their quest. Subjects set to fish in Managing Miscellania also bring caskets with summons.")
 
@@ -147,11 +147,11 @@ G[4949] = walk(4949, {
   "Talk to Liat in her smithy at Wendlewick.",
   "Climb the ladder, search the bookcase for Metals: A musing, and read it for torn scroll pieces and an old key.",
   "Take the canoe to Wendlewick (Farm) and follow the river north to the end.",
-  "Unlock the chest behind the waterfall for a schematic.",
+  { "Unlock the chest behind the waterfall for a schematic.", done = { { "WENDLE_WATERFALL_HAVENSILVER_CHEST", 1 } } },
   "Take the schematic to Liat.",
 })
 
-G[2121] = walk(2121, { "Offer to pay Vanligga Gastfrihet's taxes in Jatizso.", "After The Fremennik Isles, talk to her again." })
+G[2121] = walk(2121, { { "Offer to pay Vanligga Gastfrihet's taxes in Jatizso.", done = { { "FRISD_PUB_FAVOURS", 1 } } }, "After The Fremennik Isles, talk to her again." })
 
 G[2122] = walk(2122, { "With 50 Magic and 50 Prayer, talk to the lesser demon upstairs in the Wizards' Tower and choose Magic or Prayer experience." })
 
@@ -345,7 +345,11 @@ G[373] = parts(373, {
 
 G[2145] = walk(2145, { "Talk to the Cook in Lumbridge Castle for the 3 sardines and 500 coins. Finishing Cook's Assistant now gives them by itself." })
 
-G[2909] = walk(2909, { "Do From Tiny Acorns.", "Do Lost Her Marbles.", "Do A Guild of Our Own." }, "These are the Thieves' Guild miniquests after Buyers and Cellars.")
+G[2909] = walk(2909, {
+  { "Do From Tiny Acorns.", done = { { "THIGUI_QUEST", 20 } } },
+  { "Do Lost Her Marbles.", done = { { "THIGUI_QUEST", 30 } } },
+  "Do A Guild of Our Own.",
+}, "These are the Thieves' Guild miniquests after Buyers and Cellars.")
 
 G[2146] = walk(2146, { "Talk to General Wartface or General Bentnoze and claim the goblin cower shield." })
 

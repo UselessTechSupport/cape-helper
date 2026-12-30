@@ -63,7 +63,7 @@ G[3330] = parts(3330, {
 
 G[4920] = walk(4920, {
   "Talk to Reuben at the tannery north of Marigold Farm.",
-  { "Talk to Tali at the watchtower excavation site in Hollow Hill and say that Reuben is looking for her.", at = { 4325, 3469, 0 } },
+  { "Talk to Tali at the watchtower excavation site in Hollow Hill and say that Reuben is looking for her.", at = { 4325, 3469, 0 }, done = { { "WENDLE_TANNER_TALIA_FOUND", 1 } } },
   "Go south to the giant camp excavation site. Take Tali's mattock in the ruins, the brush east of the campfire, and the journal just west inside the giant cave.",
   "Bring them to Tali, then talk to either of them back at the tannery.",
 })
