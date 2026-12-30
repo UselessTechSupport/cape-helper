@@ -10,7 +10,7 @@ G[2369] = walk(2369, { "Restore every Saradominist artefact from the Everlight d
 
 G[2101] = walk(2101, {
   { "Ask lead archaeologist Abigail at the Ullek ruins about the research. The notes only drop after that.", at = { 3409, 2812, 1 } },
-  { "Collect all 19 scabarite notes, which are monster drops. Your list below shows which are still missing.", done = Forms.checks(2101, 2, 20) },
+  { "Collect all 19 scabarite notes, which are monster drops. Your list below shows which are still missing.", all = Forms.all(2101, { 2, 20 }) },
   { "Give the finished research to Abigail.", at = { 3409, 2812, 1 }, t = 1 },
 }, "If Abigail refuses, talk to the High Priest of Scabaras. You may have missed the notes given out during the quest.")
 
@@ -246,7 +246,7 @@ G[2224] = walk(2224, {
   { "Take the emerald one from room 9.", t = 7 },
   { "Take the ruby one from room 10.", t = 9 },
   { "Take the diamond one from room 11.", t = 11 },
-  { "Give all six to Xenia, or to Wizard Ilona after Heart of Stone.", t = 12 },
+  { "Give all six to Xenia, or to Wizard Ilona after Heart of Stone.", all = Forms.all(2224, 2, 4, 6, 8, 10, 12) },
 })
 
 G[2225] = walk(2225, {

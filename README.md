@@ -15,7 +15,7 @@ Everything is read from the client; nothing is sent anywhere.
 - **Search**: names, and the tags `[guide]`, `[claim]` and `[pin]`
 - **Compact**: hides the list and keeps only the open achievement
 - **In the Adventure Guide**: select a cape under Journey, Gielinor Complete, and Cape Helper opens on it; *Options* turns that off
-- **Guides** (marked `[guide]`): steps that tick themselves, with an arrow and the distance where the place is known; *Undo step* takes back the last one ticked by hand
+- **Guides** (marked `[guide]`): steps that tick themselves, with an arrow and the distance where the place is known; a step with several parts names the ones left; *Undo step* takes back the last one ticked by hand
 
 ## Layout
 
@@ -27,14 +27,14 @@ Everything is read from the client; nothing is sent anywhere.
 | `src/claims.lua` | which guides end in a claim, and whether only that is left |
 | `src/saved.lua` | options, pins and reported steps |
 | `src/where.lua` | how far a step is, and which way |
-| `src/ticks.lua` | steps ticked by hand |
+| `src/ticks.lua` | steps ticked by hand, remembered by how their text starts |
 | `src/guides.lua` | the first few walkthroughs, the step format, and which step is current |
 | `src/data/guides_comp.lua`, `src/data/guides_trim.lua`, `src/data/guides_arch.lua`, `src/data/guides_salty_sandy.lua`, `src/data/guides_farm.lua`, `src/data/guides_sets.lua` | the Comp, Trim, Archaeology mastery, Arc, Menaphos and farm walkthroughs, then those for the Heart, Kili, Otto and War's Retreat sets |
 | `src/data/guides_quest_a.lua`, `guides_quest_e.lua`, `guides_quest_l.lua`, `guides_quest_s.lua`, `guides_varrock.lua` | the Master Quest cape walkthroughs, alphabetical by the first letter in the file name, and New Varrock |
 | `src/data/guides_comp_rest.lua` | Kili's Knowledge, Ancient Invention, the fort, clues, music and talents |
 | `src/data/guides_reaper.lua` | the 58 Reaper Crew bosses |
 | `src/data/guide_forms.lua` | builds steps that tick themselves from an achievement's own checks; use it for new guides |
-| `src/data/places.lua` | where the people some steps name stand; one line a step |
+| `src/data/places.lua` | where the people and places some steps name are; one line a step |
 | `src/journey.lua` | reads which cape is selected in the Adventure Guide's Journey; read-only |
 | `src/view.lua` | what the window says |
 | `src/window.lua`, `src/arrow.lua` | drawing |

@@ -53,7 +53,7 @@ G[2113] = walk(2113, {
 
 G[316] = walk(316, {
   "Get court summons one at a time. Pickpocketing Al Kharid warriors is a fast way, at 25 Thieving.",
-  { "Win each of the sixteen cases once at the Seers' Village courthouse. Destroy a summons for a case you already did to be able to get another.", at = { 2732, 3469, 0 }, done = Forms.checks(316, 1, 16) },
+  { "Win each of the sixteen cases once at the Seers' Village courthouse. Destroy a summons for a case you already did to be able to get another.", at = { 2732, 3469, 0 }, all = Forms.all(316, { 1, 16 }) },
   { "Claim the gavel and 'the Detective' title from the clerk.", at = { 2732, 3469, 0 }, t = 17 },
 }, "Some cases only drop once you have done their quest. Subjects set to fish in Managing Miscellania also bring caskets with summons.")
 
@@ -141,7 +141,7 @@ G[2119] = walk(2119, {
   { "Fly to the Grand Tree. 50 charges.", t = 6 },
 }, "Any balloon pilot turns stored logs into charges. Later trips cost a tenth as much.")
 
-G[2120] = walk(2120, { "Bring a charged crystal teleport seed to Eluned. After The Light Within, talk to Isylwn in the Ithell district of Prifddinas instead." })
+G[2120] = walk(2120, { "Bring a charged crystal teleport seed to Eluned. After The Light Within, talk to Islwyn in the Ithell district of Prifddinas instead." })
 
 G[4949] = walk(4949, {
   "Talk to Liat in her smithy at Wendlewick.",
@@ -278,7 +278,7 @@ G[4039] = parts(4039, {
 }, "Roberta is at the porcelain clay mine at Everlight. Needs 42 Archaeology and 102 Mining.")
 
 G[2133] = walk(2133, {
-  "Replay Broken Home and open the nine temporal chests as you pass them. Each needs a level in every non-elite skill, up to 90.",
+  { "Replay Broken Home and open the nine temporal chests as you pass them. Each needs a level in every non-elite skill, up to 90.", all = Forms.all(2133, { 1, 9 }) },
   { "Finish a replay without dying. Look through foggy doors first and move fast in purple rooms.", t = 10 },
   { "Finish one without dying and with at most one healing item.", t = 11 },
   { "Finish one in under 37 minutes.", t = 12 },
@@ -307,9 +307,9 @@ G[2136] = parts(2136, {
 G[2137] = walk(2137, { "Bring 12 cabbage seeds to the cabbage patch on the north side of Edgeville Monastery, and use them on the scorch marks." })
 
 G[2138] = walk(2138, {
-  { "Search one of the coffins in the Tomb of the Fallen for all the Templar armour.", t = 5 },
+  { "Search one of the coffins in the Tomb of the Fallen for all the Templar armour.", all = Forms.all(2138, { 1, 5 }) },
   "Search Dawn's corpse in the tomb for the Skull of Remembrance. Diango can give it back if you lost it.",
-  { "Use the skull on Dawn and defeat her for the Dulcin armour.", t = 10 },
+  { "Use the skull on Dawn and defeat her for the Dulcin armour.", all = Forms.all(2138, { 6, 10 }) },
 })
 
 G[321] = walk(321, {

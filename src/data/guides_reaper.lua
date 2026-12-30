@@ -201,7 +201,7 @@ G[4870] = kill(4870, {
   "Kill Mhekarnahz.",
 })
 G[3411] = kill(3411, {
-  "Finish Battle of Forinthry. Its fight is story mode, and this needs normal or hard mode.",
+  { "Finish Battle of Forinthry. Its fight is story mode, and this needs normal or hard mode.", quests = { "QUEST_FORT_EPILOGUE" } },
   { "Start the fight at the statue in Fort Forinthry, in normal mode. Bring dragonfire protection.", at = { 3310, 3564, 0 } },
   "In the siege before the fight, the western place of power must be disrupted. The other two are optional, but each takes away some of Zemouregal's attacks.",
   "Use the extra action button for the ballista. It hits every enemy for 10,000.",
@@ -352,7 +352,7 @@ G[1241] = kill(1241, {
   "Kill Araxxi.",
 }, "For 1 or 2 players. The open paths change every four days.")
 G[3306] = kill(3306, {
-  "Reach the end of Alpha vs Omega. That takes 95 Necromancy, 86 Archaeology and 77 Dungeoneering.",
+  { "Reach the end of Alpha vs Omega. That takes 95 Necromancy, 86 Archaeology and 77 Dungeoneering.", quests = { "QUEST_NECROMANCY_FINALE" } },
   "Only Necromancy hurts Rasial, and the fight is solo. Go to the far north of the arena, where the ghost wall cannot reach you.",
   "When he yells \"This is true power!\", pray against Necromancy at once. The volley can hit 11,000.",
   "Kill Rasial.",
@@ -415,7 +415,7 @@ G[1394] = kill(1394, {
   "Kill Solak.",
 }, "For 1 to 7 players.")
 G[5100] = kill(5100, {
-  "Finish Heralds of Crimson. The fight in the quest does not count.",
+  { "Finish Heralds of Crimson. The fight in the quest does not count.", quests = { 533 } },
   "Go to the Crimson Gate in Shuruk-Ba and fight in normal mode, alone or with one other.",
   "Karmina uses melee and Vasily magic. Each does a special attack after four normal ones.",
   "Phase three. Destroy the tumours for time, then the heart on the platform above.",

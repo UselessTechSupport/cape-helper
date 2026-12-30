@@ -103,7 +103,8 @@ end
 local function report(achievement, step)
   local x, z, level = Where.player()
   local at = x and ("%d, %d, %d"):format(x, z, level) or ""
-  if Saved.toggleReport(achievement, step, at) then log("[cape-helper] reported " .. Window.reportText({ id = achievement, step = step, at = at })) end
+  local text = Guides.get(achievement).steps[step].text
+  if Saved.toggleReport(achievement, step, at, text) then log("[cape-helper] reported " .. Window.reportText({ id = achievement, step = step, at = at, text = text })) end
 end
 
 ---@return integer top where the buttons start
@@ -143,7 +144,7 @@ local function drawActions()
       save()
       drawDetail(true)
     end) end
-    if step and (not step.when or step.tick) then add("Step done", function()
+    if step and (step.tick or not (step.when or step.all)) then add("Step done", function()
       Ticks.set(picked, current, true)
       Scanner.check(picked)
       drawAll()
@@ -178,7 +179,7 @@ end
 function Window.reportText(r)
   local a, guide = State.get(r.id), Guides.get(r.id)
   local step = guide and guide.steps[r.step]
-  return ("%d %s, step %d, standing at %s: %s"):format(r.id, a and a.name or "?", r.step, r.at ~= "" and r.at or "an unknown place", step and step.text or "?")
+  return ("%d %s, step %d, standing at %s: %s"):format(r.id, a and a.name or "?", r.step, r.at ~= "" and r.at or "an unknown place", r.text or step and step.text or "?")
 end
 
 local function optionLines()

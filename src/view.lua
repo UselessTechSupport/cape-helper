@@ -8,6 +8,7 @@ local View = {}
 
 View.MAX_ROWS = 110
 View.MAX_DETAIL = 40
+View.MAX_LEFT = 6 -- names of parts under a step
 
 View.CAPES = {
   { id = 1, label = "Quest" },
@@ -182,6 +183,12 @@ function View.detail(id, ticked)
       local mark = done[i] and "Done: " or (i == current and "> " or "")
       lines[#lines + 1] = { text = ("%d. %s%s"):format(i, mark, s.text), colour = done[i] and COLOUR.done or (i == current and COLOUR.claim or COLOUR.ready), current = i == current }
       if i == current and s.at then lines[#lines + 1] = { text = "", at = s.at, colour = COLOUR.unknown } end
+      local left = i == current and Guides.left(id, i, State.varValue) or {}
+      if #left > 0 and #s.all > 1 then
+        local names = table.concat(left, ", ", 1, math.min(#left, View.MAX_LEFT))
+        if #left > View.MAX_LEFT then names = ("%s and %d more"):format(names, #left - View.MAX_LEFT) end
+        lines[#lines + 1] = { text = ("   %d of %d left: %s."):format(#left, #s.all, names), colour = COLOUR.unknown }
+      end
       if s.show and not done[i] then
         for _, show in ipairs(s.show) do
           lines[#lines + 1] = { text = ("   %s: %s"):format(show[1], tostring(State.varValue(show[2]) or "?")), colour = COLOUR.unknown }

@@ -3,11 +3,14 @@
 --   at     { x, z, level } where, drawn as an arrow
 --   when   { var, value, bit = n } the step is done once the var, or that one bit of it, is at least value
 --          or { var, value, any = { vars } } once any of those is
+--   all    { { var, value, bit = n, name = what }, ... } the step is done only while every one of them holds
+--   quests { quest, ... } done once all of those quests are; it can still be ticked by hand
 --   tick   it can be ticked by hand as well, for things the var may only notice later
 --   show   { { label, var }, ... } live numbers under the step
 --   done   { { var, value, bit = n, most = m }, ... } the work is done, though the achievement itself only sees the claim
 --          after it. All of them must hold, or one with any = true. It can still be ticked by hand.
--- A step with no `when` is ticked by hand, and counts as done once a later step with one is.
+-- A step with no `when` or `all` is ticked by hand, and counts as done once a later step with one is.
+local State = require("src/state")
 local G = require("src/data/guides_comp")
 for achievement, guide in pairs(require("src/data/guides_trim")) do G[achievement] = guide end
 for achievement, guide in pairs(require("src/data/guides_arch")) do G[achievement] = guide end
@@ -132,6 +135,11 @@ local function holds(c, read)
   return v ~= nil and v >= c[2] and (not c.most or v <= c.most)
 end
 
+local function questsDone(quests)
+  for _, q in ipairs(quests) do if not State.questDone(q) then return false end end
+  return true
+end
+
 local function workDone(checks, read)
   for _, c in ipairs(checks) do
     if holds(c, read) == (checks.any == true) then return checks.any == true end
@@ -155,7 +163,10 @@ function Guides.evaluate(id, ticked, read)
       end
       if done[i] then last = i end
       if s.tick and ticked[i] then done[i] = true end
-    elseif s.done and workDone(s.done, read) then
+    elseif s.all then
+      done[i] = workDone(s.all, read)
+      if done[i] then last = i end
+    elseif s.done and workDone(s.done, read) or s.quests and questsDone(s.quests) then
       done[i], last = true, i
     else
       done[i] = ticked[i] == true
@@ -165,13 +176,26 @@ function Guides.evaluate(id, ticked, read)
   local open = true
   for i = last - 1, 1, -1 do
     local s = steps[i]
-    if s.when then open = open and done[i]
+    if s.when or s.all then open = open and done[i]
     elseif not s.done or open then done[i] = true end
   end
   for i = 1, #steps do
     if not done[i] then return done, i end
   end
   return done, nil
+end
+
+---Which parts of a step with several are not done yet, by name.
+---@param id integer
+---@param step integer
+---@param read fun(name: string|integer): integer?
+---@return string[]
+function Guides.left(id, step, read)
+  local out = {}
+  for _, c in ipairs(G[id].steps[step].all or {}) do
+    if c.name and not holds(c, read) then out[#out + 1] = c.name end
+  end
+  return out
 end
 
 return Guides

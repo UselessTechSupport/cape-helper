@@ -1,5 +1,6 @@
 -- Trimmed comp cape walkthroughs, written from the RuneScape Wiki's achievement pages. Format: see src/guides.lua.
 -- Requirements that are only a set of other achievements have none: "Show parts" lists those.
+local all = require("src/data/guide_forms").all
 local G = {}
 
 local MORVRAN, WAIKO_SHOP, FISH_FARM = { 2194, 3327, 0 }, { 3811, 1952, 0 }, { 4074, 3294, 0 }
@@ -420,7 +421,7 @@ G[2855] = {
 G[320] = {
   tip = "Needs 33 quest points. Each scroll is a 1 in 5,000 drop from its race; a champion scroll enhancer adds 20% for 250 kills. Hunt in places with many of them, with a cannon or an Oldak coil.",
   steps = {
-    { text = "Collect the 13 champion's scrolls and beat each champion below, in the basement of the Champions' Guild.", at = { 3187, 9766, 0 } },
+    { text = "Collect the 13 champion's scrolls and beat each champion below, in the basement of the Champions' Guild.", at = { 3187, 9766, 0 }, all = all(320, { 1, 10 }, { 12, 14 }) },
     { text = "After ten of them, beat the human champion, Leon d'Cour. He has no scroll.", at = { 3187, 9766, 0 }, when = { "CHAMPIONS_DEFEATED_OVERRIDE", 1, bit = 10 } },
     { text = "After all 13 and Leon, beat the gnome champion, Glophren.", at = { 3187, 9766, 0 }, when = { "CHAMPIONS_DEFEATED_OVERRIDE", 1, bit = 14 } },
   },
@@ -531,16 +532,22 @@ G[3271] = {
 }
 
 G[3327] = {
-  tip = "Needs Nomad's Elegy, the City of Um quests, and about 101 Necromancy: people arrive as your level rises. Each one below ticks off when met.",
+  tip = "Needs Nomad's Elegy, the City of Um quests, and 101 Necromancy in the end: people arrive as your level rises. Each one below ticks off when met.",
   steps = {
-    { text = "Talk to everyone below in the City of Um who has arrived. Kili needs Kili Row; Deryn needs Housing of Parliament; the ghost rats need 92 Necromancy." },
-    { text = "Rent a boat from Ed (65 Necromancy) and meet Deano and Sammy on the lake." },
-    { text = "Use bones on Muncher and give Crunchy The Alms of Death, both in The Last Call." },
-    { text = "Give Dominique, east of the bank, any bonemeal, a century egg and a bucket of curdled milk." },
-    { text = "Give Austin, north-west of the dark portal, a ghost impling jar. Thalmund sells one for 1,000 coins.", at = { 1147, 1795, 1 } },
-    { text = "Talk to Jack the ghost cat with a cramulet or catspeak amulet on, after Alpha vs Omega." },
-    { text = "In the owlery (75 Necromancy, While Guthix Sleeps), meet Turael, Ghommal, Duradel, Sloane and Cyrisus. Only one is there at a time: hop worlds to change who." },
-    { text = "Then meet Hazelmere there.", when = { "NECRO_HUB_HAZELMERE_MET", 1 }, tick = true },
+    { text = "Talk to Selene in the shrine house (5 Necromancy) and to Frank in the town hall (10).", at = { 1147, 1732, 1 }, all = all(3327, 22, 23) },
+    { text = "In The Last Call, use bones on Muncher and give Crunchy The Alms of Death (10 Necromancy). Talk to Zanik there too (33).", at = { 1130, 1777, 1 }, all = all(3327, 24, 25, 4) },
+    { text = "After Kili Row, talk to Kili at the smithy (20 Necromancy).", at = { 1148, 1807, 1 }, all = all(3327, 1) },
+    { text = "After Vessel of the Harbinger, give Dominique, east of the bank, any bonemeal, a century egg and a bucket of curdled milk (47 Necromancy).", at = { 1124, 1743, 1 }, all = all(3327, 26) },
+    { text = "Talk to Zommy 'Brains' Walker in That Old Black Magic, then to the former master crafter west of the smithy (50 Necromancy).", at = { 1131, 1811, 1 }, all = all(3327, 12) },
+    { text = "After Housing of Parliament, talk to Deryn at the owlery (54 Necromancy).", at = { 1158, 1844, 1 }, all = all(3327, 13) },
+    { text = "Rent a boat from Ed (65 Necromancy) and meet Deano and Sammy on the lake.", at = { 1121, 1833, 1 }, all = all(3327, 2, 3) },
+    { text = "Give Austin, north-west of the dark portal, a ghost impling jar (68 Necromancy). Thalmund sells one for 1,000 coins.", at = { 1143, 1836, 1 }, all = all(3327, 27) },
+    { text = "In the owlery (75 Necromancy, While Guthix Sleeps), meet Turael, Ghommal, Duradel, Sloane and Cyrisus. Only one is there at a time: hop worlds to change who.", at = { 1161, 1845, 1 }, all = all(3327, { 5, 9 }) },
+    { text = "Then meet Hazelmere there.", at = { 1161, 1845, 1 }, all = all(3327, 10) },
+    { text = "Talk to Doctor Gehirn in the psychiatry clinic (77 Necromancy).", at = { 1150, 1772, 1 }, all = all(3327, 28) },
+    { text = "Talk to the eight ghost rats (92 Necromancy): one on the roof of The Last Call, one by Dominique, one down the stairs south of the smithy, one at the boat house in the north, two by the former master crafter, one north-west of Austin and one west of the bank.", all = all(3327, { 14, 21 }) },
+    { text = "After Alpha vs Omega, talk to Jack the ghost cat with a cramulet or catspeak amulet on (95 Necromancy). He wanders around the city.", all = all(3327, 11) },
+    { text = "Talk to Mick Casey, in a house south of Kili and east of The Last Call (101 Necromancy).", at = { 1148, 1762, 1 }, all = all(3327, 29) },
   },
 }
 

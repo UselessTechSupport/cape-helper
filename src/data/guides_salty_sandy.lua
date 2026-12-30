@@ -1,5 +1,6 @@
 -- The Arc ("Salty") and Menaphos ("Sandy") walkthroughs, parts of the Trimmed comp cape, written from the RuneScape Wiki.
 -- Format: see src/guides.lua. The full quests in these sets have none.
+local all = require("src/data/guide_forms").all
 local G = {}
 
 -- The Arc -------------------------------------------------------------------------------------
@@ -43,9 +44,9 @@ G[1925] = {
 
 G[1936] = {
   steps = {
-    { text = "Forage mushroom clusters on Goshima: wushroom, corpsebloom, immorel, buttercap and snufftruffle.", at = DOCK.goshima },
-    { text = "Forage on The Islands That Once Were Turtles: lactarius, paraspore, purple bellow and toastool.", at = DOCK.turtles },
-    { text = "Forage on Uncharted Isles: blushroom, inky cap, sporcini, honeyfungus, arc puffball, russula and summertwirl." },
+    { text = "Forage mushroom clusters on Goshima: wushroom, corpsebloom, immorel, buttercap and snufftruffle.", at = DOCK.goshima, all = all(1936, { 1, 3 }, 6, 9) },
+    { text = "Forage on The Islands That Once Were Turtles: lactarius, paraspore, purple bellow and toastool.", at = DOCK.turtles, all = all(1936, 4, 5, 8, 12) },
+    { text = "Forage on Uncharted Isles: blushroom, inky cap, sporcini, honeyfungus, arc puffball, russula and summertwirl.", all = all(1936, 7, 10, 11, { 13, 16 }) },
   },
 }
 
@@ -77,8 +78,8 @@ G[1924] = {
 G[1932] = {
   tip = "Catching them by hand counts too. The kind that are left are listed below.",
   steps = {
-    { text = "Catch all eight bakami on the named Arc islands (90 Hunter)." },
-    { text = "Catch all eight orokami on Uncharted Isles (95 Hunter). An island has one or two at most." },
+    { text = "Catch all eight bakami on the named Arc islands (90 Hunter).", all = all(1932, { 1, 8 }) },
+    { text = "Catch all eight orokami on Uncharted Isles (95 Hunter). An island has one or two at most.", all = all(1932, { 9, 16 }) },
   },
 }
 
@@ -129,7 +130,7 @@ G[1947] = {
     buy("Thalassia's Revenge", "25,000 chimes, 50 taijitu", "TRH104_MELEE_UNLOCKED"),
     buy("Winds of Waiko", "25,000 chimes, 50 taijitu", "TRH104_RANGE_UNLOCKED"),
     buy("Rage of Hyu-Ji", "25,000 chimes, 50 taijitu", "TRH104_MAGIC_UNLOCKED"),
-    { text = "Buy the hunter outfit (10,000 chimes, 10 taijitu) and the high armour of Hanto (60,000 chimes, 90 taijitu), every piece.", at = BONI },
+    { text = "Buy the hunter outfit (10,000 chimes, 10 taijitu) and the high armour of Hanto (60,000 chimes, 90 taijitu), every piece.", at = BONI, all = all(1947, 10, 11) },
   },
 }
 

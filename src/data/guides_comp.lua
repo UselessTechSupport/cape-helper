@@ -1,4 +1,5 @@
 -- Comp cape walkthroughs, written from the RuneScape Wiki's achievement pages. Format: see src/guides.lua.
+local all = require("src/data/guide_forms").all
 local G = {}
 
 -- Skilling and shops ---------------------------------------------------------------------------
@@ -38,18 +39,18 @@ G[2606] = {
   tip = "38,600 beans in all. The three trait boosts are 27,000 of that.",
   steps = {
     { text = "Sell animals at the Farmers' Market on Manor Farm for beans.", at = { 2646, 3357, 0 } },
-    { text = "Buy the six pen deeds first (2,100 beans), so you can raise more at once.", at = { 2646, 3357, 0 } },
-    { text = "Buy the bank chest (300), 6 farm totems (1,200), noted produce (3,000) and the seasonaliser wheel (5,000).", at = { 2646, 3357, 0 } },
-    { text = "Buy multiple trait boost: small (6,000), medium (9,000) and large (12,000).", at = { 2646, 3357, 0 } },
+    { text = "Buy the six pen deeds first (2,100 beans), so you can raise more at once.", at = { 2646, 3357, 0 }, all = all(2606, { 1, 6 }) },
+    { text = "Buy the bank chest (300), 6 farm totems (1,200), noted produce (3,000) and the seasonaliser wheel (5,000).", at = { 2646, 3357, 0 }, all = all(2606, { 7, 10 }) },
+    { text = "Buy multiple trait boost: small (6,000), medium (9,000) and large (12,000).", at = { 2646, 3357, 0 }, all = all(2606, { 11, 13 }) },
   },
 }
 
 G[2646] = {
   tip = "35,100 beans in all, spent at the farmers' market on Anachronia.",
   steps = {
-    { text = "Buy the pen deeds: small (100), medium (500), large I and II (1,000 each) and breeding (1,000)." },
-    { text = "Buy breeding in small (6,000), medium (8,000) and large (10,000) pens." },
-    { text = "Buy the storm barn deeds (7,500)." },
+    { text = "Buy the pen deeds: small (100), medium (500), large I and II (1,000 each) and breeding (1,000).", all = all(2646, { 1, 5 }) },
+    { text = "Buy breeding in small (6,000), medium (8,000) and large (10,000) pens.", all = all(2646, { 6, 8 }) },
+    { text = "Buy the storm barn deeds (7,500).", all = all(2646, 9) },
   },
 }
 
@@ -120,19 +121,19 @@ G[4937] = {
 G[4031] = {
   tip = "Stop at 100% (saturated). Going on to ascended destroys the weapon.",
   steps = {
-    { text = "Fletch an inert staff (2 eternal magic logs), wand (1) and orb (1)." },
+    { text = "Fletch an inert staff (2 eternal magic logs), wand (1) and orb (1).", all = all(4031, 1, 4, 7) },
     { text = "Take rune or pure essence to the highest elemental or catalytic altar you can use, which needs the least. Up to 960 for the staff and 800 each for the wand and orb." },
-    { text = "Right-click the altar to imbue each weapon, and repeat until it is saturated." },
+    { text = "Right-click the altar to imbue each weapon, and repeat until it is saturated.", all = all(4031, { 2, 3 }, { 5, 6 }, { 8, 9 }) },
   },
 }
 
 G[3613] = {
   tip = "189 eternal magic logs in all, 63 a weapon. The order does not matter.",
   steps = {
-    { text = "Fletch and string an eternal magic shortbow (1 bowstring), then upgrade it to Mk. 5." },
-    { text = "Make two eternal magic stocks and two sets of primal limbs (1 primal bar each) and join them into two unstrung primal crossbows. One of the two can be bought instead." },
-    { text = "String one as a primal crossbow and the other as an off-hand primal crossbow (1 crossbow string each)." },
-    { text = "Upgrade both crossbows to Mk. 5." },
+    { text = "Fletch and string an eternal magic shortbow (1 bowstring), then upgrade it to Mk. 5.", all = all(3613, { 1, 3 }) },
+    { text = "Make two eternal magic stocks and two sets of primal limbs (1 primal bar each) and join them into two unstrung primal crossbows. One of the two can be bought instead.", all = all(3613, { 4, 6 }) },
+    { text = "String one as a primal crossbow and the other as an off-hand primal crossbow (1 crossbow string each).", all = all(3613, 7, 9) },
+    { text = "Upgrade both crossbows to Mk. 5.", all = all(3613, 8, 10) },
   },
 }
 
@@ -149,8 +150,8 @@ G[2742] = {
   tip = "Invention tasks pay both currencies. One new task every 12 hours and only 5 are kept, so clear them often.",
   steps = {
     { text = "Take tasks from the noticeboard in the Invention Guild, near Oldak in Dorgesh-Kaan or near Drorkar in Keldagrim.", at = { 2997, 3440, 0 } },
-    { text = "Buy every dwarven blueprint: 295 Dwarven Currency in all." },
-    { text = "Buy every cave goblin blueprint: 240 Goblin Currency in all." },
+    { text = "Buy every dwarven blueprint: 295 Dwarven Currency in all.", all = all(2742, 1) },
+    { text = "Buy every cave goblin blueprint: 240 Goblin Currency in all.", all = all(2742, 2) },
   },
 }
 
@@ -241,10 +242,10 @@ G[3429] = {
 G[2241] = {
   tip = "One lap of each course. The list below shows the ones left.",
   steps = {
-    { text = "Brimhaven only counts when you tag the lit pillar and get a ticket." },
-    { text = "The Werewolf course only counts if you finish the death slide without falling." },
-    { text = "Dorgesh-Kaan only counts once you use both the agility route and the grapple route, for Turgall's two boiler parts." },
-    { text = "Run every other course below once. Gnome Stronghold and Barbarian Outpost each need the advanced course as well." },
+    { text = "Brimhaven only counts when you tag the lit pillar and get a ticket.", all = all(2241, 3) },
+    { text = "The Werewolf course only counts if you finish the death slide without falling.", all = all(2241, 11) },
+    { text = "Dorgesh-Kaan only counts once you use both the agility route and the grapple route, for Turgall's two boiler parts.", all = all(2241, 14) },
+    { text = "Run every other course below once. Gnome Stronghold and Barbarian Outpost each need the advanced course as well.", all = all(2241, { 1, 2 }, { 4, 10 }, { 12, 13 }, { 15, 16 }) },
   },
 }
 
@@ -270,7 +271,7 @@ G[2115] = {
 G[1843] = {
   tip = "Each dinosaur once is enough, and you do not have to stay the whole hour. Later ones need raw meat from earlier ones.",
   steps = {
-    { text = "Get raw shark, sailfish and manta ray as bait. Hunt the arcane apoterrasaur, scimitops and bagrada rex (75 Hunter, 55 Slayer), and keep their meat." },
+    { text = "Get raw shark, sailfish and manta ray as bait. Hunt the arcane apoterrasaur, scimitops and bagrada rex (75 Hunter, 55 Slayer), and keep their meat.", all = all(1843, { 1, 3 }) },
     { text = "Spicati apoterrasaur (80 Hunter, 60 Slayer) with raw bagrada rex meat.", when = { "DINO_GAME_CREATURE_4_KILLS", 1 } },
     { text = "Asciatops (85, 65) with raw arcane apoterrasaur meat.", when = { "DINO_GAME_CREATURE_5_KILLS", 1 } },
     { text = "Corbicula rex (90, 70) with raw scimitops meat.", when = { "DINO_GAME_CREATURE_6_KILLS", 1 } },
@@ -292,7 +293,7 @@ G[2850] = {
   tip = "The challenge costs Slayer points and can be started once a week.",
   steps = {
     { text = "Start Morvran's special challenge in the Iorwerth district of Prifddinas.", at = { 2194, 3327, 0 } },
-    { text = "Kill each boss below once. The Giant Mole must be in hard mode.", when = { "ELFCITY_TITLE_FAMOUS", 1 } },
+    { text = "Kill each boss below once. The Giant Mole must be in hard mode.", all = all(2850, { 1, 13 }) },
   },
 }
 
@@ -380,7 +381,7 @@ G[3375] = {
 
 G[3433] = {
   steps = {
-    { text = "Finish Rune Mythos and Requiem for a Dragon, which unlock the incantation." },
+    { text = "Finish Rune Mythos and Requiem for a Dragon, which unlock the incantation.", quests = { "QUEST_NECROMANCY_ORIGINS", "QUEST_VORKATH" } },
     { text = "Cast Ungael Teleport (5 spirit runes).", when = { "CHEEVO_NECROMANCY_TELEPORT_UNGAEL", 1 } },
   },
 }
@@ -439,8 +440,8 @@ G[2022] = {
   tip = "Implings caught before you could enter Prifddinas do not count. The ghost impling is not needed.",
   steps = {
     { text = "Talk to Daffyd in the Amlodd district first.", at = { 2131, 3383, 0 } },
-    { text = "Hop worlds in the Gorajo resource dungeon in Prifddinas: implings are common there, and higher ones more so. No dragon or kingly.", at = { 2236, 3423, 0 } },
-    { text = "Get dragon and kingly implings in Puro-Puro. The Motherlode Maw can give any kind too." },
+    { text = "Hop worlds in the Gorajo resource dungeon in Prifddinas: implings are common there, and higher ones more so. No dragon or kingly.", at = { 2236, 3423, 0 }, all = all(2022, { 1, 12 }, 14, 16) },
+    { text = "Get dragon and kingly implings in Puro-Puro. The Motherlode Maw can give any kind too.", all = all(2022, 13, 15) },
   },
 }
 
@@ -550,7 +551,7 @@ G[2207] = {
     { text = "Go west and south, climb the formation with black spikes, then west past the purple healing crystals and down the cliff." },
     { text = "Go east over the rock bridge to the four pillars.", at = { 3973, 6255, 1 } },
     { text = "Tag whichever pillar is active, 80 times in all (about 5 minutes), then take the four crystals from the stand in the east corner." },
-    { text = "Use the memoriam device in the centre of the Sanctum, then search the alcove on the west side.", when = { "TPR_SEREN_CREST_UNLOCKED", 1 } },
+    { text = "Use the memoriam device in the centre of the Sanctum, then search the alcove on the west side.", all = all(2207, { 1, 5 }) },
   },
 }
 
@@ -744,8 +745,8 @@ G[1946] = {
 G[1944] = {
   tip = "17,000 chimes and 16 taijitu in all.",
   steps = {
-    { text = "Buy contracts per day (2,500 and 2 taijitu) and commodity sells per day (1,500 and 1) from the Waiko reward shop.", at = { 3811, 1952, 0 } },
-    { text = "Buy supplies cap (2,000 and 2), supplies cost (3,000 and 3) and commodity sell price (8,000 and 8).", at = { 3811, 1952, 0 } },
+    { text = "Buy contracts per day (2,500 and 2 taijitu) and commodity sells per day (1,500 and 1) from the Waiko reward shop.", at = { 3811, 1952, 0 }, all = all(1944, 1, 3) },
+    { text = "Buy supplies cap (2,000 and 2), supplies cost (3,000 and 3) and commodity sell price (8,000 and 8).", at = { 3811, 1952, 0 }, all = all(1944, 2, 4, 5) },
   },
 }
 

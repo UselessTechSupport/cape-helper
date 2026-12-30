@@ -1,6 +1,7 @@
 local Arrow = require("src/arrow")
 local Saved = require("src/saved")
 local Scanner = require("src/scanner")
+local Ticks = require("src/ticks")
 local Window = require("src/window")
 
 local EVENT = "capehelper"
@@ -32,6 +33,7 @@ Event.GameStateChanged.Subscribe(EVENT, function()
   if Player.IsAvailable() then return end
   Scanner.reset()
   Saved.forget()
+  Ticks.forget()
   Arrow.set(nil)
 end)
 
@@ -44,4 +46,4 @@ Event.ContentLayerReady.Subscribe(EVENT, function(event)
   button:Subscribe(ui.Hook.ONBUTTONPRESSED, function() Window.toggle() end)
 end)
 
-log("[cape-helper] 0.12.1 loaded")
+log("[cape-helper] 0.13.0 loaded")

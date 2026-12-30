@@ -53,7 +53,7 @@ function Saved.togglePin(id)
   write(PINS, out)
 end
 
----@return table[] { id, step, at } at is where the player stood, as "x, z, level"
+---@return table[] { id, step, at, text } at is where the player stood, as "x, z, level"; text is what the step said
 function Saved.reports() return read(REPORTS) end
 
 ---@param id integer
@@ -64,13 +64,15 @@ function Saved.reported(id, step)
 end
 
 ---Adds the step, or takes it off when it was reported before.
+---@param at string?
+---@param text string? kept, since a later version may say something else
 ---@return boolean on
-function Saved.toggleReport(id, step, at)
+function Saved.toggleReport(id, step, at, text)
   local out, had = {}, false
   for _, r in ipairs(read(REPORTS)) do
     if r.id == id and r.step == step then had = true else out[#out + 1] = r end
   end
-  if not had then out[#out + 1] = { id = id, step = step, at = at or "" } end
+  if not had then out[#out + 1] = { id = id, step = step, at = at or "", text = text } end
   write(REPORTS, out)
   return not had
 end

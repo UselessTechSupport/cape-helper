@@ -25,7 +25,7 @@ Player = { IsAvailable = function() return true end, GetLevelUncapped = function
 local State, Scanner = require("src/state"), require("src/scanner")
 local Guides, View = require("src/guides"), require("src/view")
 local Data = require("src/data/achievements")
-local Saved, Where = require("src/saved"), require("src/where")
+local Saved, Where, Ticks = require("src/saved"), require("src/where"), require("src/ticks")
 
 local ran, failed = 0, 0
 local function clear(t) for k in pairs(t) do t[k] = nil end end
@@ -33,6 +33,7 @@ local function test(name, fn)
   for _, t in ipairs({ progress, vars, quests, levels, db, missing }) do clear(t) end
   Scanner.reset()
   Saved.forget()
+  Ticks.forget()
   entity = nil
   ran = ran + 1
   local ok, err = pcall(fn)
@@ -154,7 +155,7 @@ test("trim and archaeology guides are well formed, with vars their achievement o
       local where = i .. " step " .. n
       if type(s.text) ~= "string" or s.text:find("%%[sd]") then error(where .. " text") end
       if s.at and (#s.at ~= 3 or s.at[3] > 3) then error(where .. " at") end
-      if s.when and not known[s.when[1]] then error(where .. " var " .. s.when[1]) end
+      for _, c in ipairs(s.all or { s.when }) do if not known[c[1]] then error(where .. " var " .. c[1]) end end
       for _, l in ipairs(s.show or {}) do if not known[l[2]] then error(where .. " shows " .. l[2]) end end
     end
   end
@@ -309,6 +310,7 @@ test("claimable lists finished work with only the claim left, and tags it", func
   -- a step ticked by hand counts too, at once
   eq(Scanner.claim[3347], false, "urn not filled")
   db.ticked = { a3347 = { 1, 2 } }
+  Ticks.forget()
   Scanner.check(3347)
   eq(Scanner.claim[3347], true, "urn filled")
   setmetatable(quests, nil)
@@ -475,9 +477,9 @@ test("every place belongs to a step that names the person", function()
 end)
 
 test("a step can be reported and taken back", function()
-  eq(Saved.toggleReport(394, 2, "1, 2, 0"), true)
+  eq(Saved.toggleReport(394, 2, "1, 2, 0", "Take the way down."), true)
   Saved.forget()
-  eq(Saved.reported(394, 2), true); eq(Saved.reported(394, 1), false); eq(Saved.reports()[1].at, "1, 2, 0")
+  eq(Saved.reported(394, 2), true); eq(Saved.reported(394, 1), false); eq(Saved.reports()[1].at, "1, 2, 0"); eq(Saved.reports()[1].text, "Take the way down.")
   eq(Saved.toggleReport(394, 2), false); eq(#Saved.reports(), 0)
 end)
 
@@ -505,7 +507,8 @@ test("guides belong to a cape and read vars that exist in the cache's names", fu
     if not inCape[id] then error("guide for something in no cape: " .. id) end
     -- several checks have a live list of their own under the guide, and a finished quest closes the whole guide
     local a = Data.achievements[id]
-    if not g.steps[#g.steps].when and not a.questsDone and #(a.tests or {}) < 2 then error("the last step cannot tick itself: " .. id) end
+    local last = g.steps[#g.steps]
+    if not (last.when or last.all) and not a.questsDone and #(a.tests or {}) < 2 then error("the last step cannot tick itself: " .. id) end
   end
 end)
 
@@ -520,6 +523,131 @@ test("guide steps follow vars, and hand-ticked ones follow later steps", functio
   vars.DINO_HERB_BAG_UNLOCKED = 1
   _, current = Guides.evaluate(1842, {}, State.varValue)
   eq(current, 3)
+end)
+
+---Sets every check of the achievement and of its guide's steps as done.
+local function setAll(id)
+  clear(vars)
+  local function put(name, value, bit) vars[name] = bit and ((vars[name] or 0) | (1 << bit)) or math.max(vars[name] or 0, value) end
+  for _, t in ipairs(Data.achievements[id].tests) do for _, v in ipairs(t.vars or {}) do put(v, t.need or 1, t.bit) end end
+  for _, s in ipairs(Guides.get(id).steps) do
+    local w = s.when
+    if w then for _, v in ipairs(w.any or { w[1] }) do put(v, w[2], w.bit) end end
+    for _, c in ipairs(s.all or {}) do put(c[1], c[2], c.bit) end
+  end
+end
+
+test("no guide looks finished while a part of its achievement is missing", function()
+  local tried = 0
+  for id in pairs(Guides.all()) do
+    local a = Data.achievements[id]
+    if a.tests then setAll(id) end
+    for _, t in ipairs(a.tests or {}) do
+      -- 394 checks one var made of the bits its steps read
+      if t.vars and #t.vars == 1 and id ~= 394 then
+        local v = t.vars[1]
+        local before = vars[v]
+        vars[v] = t.bit and before & ~(1 << t.bit) or (t.need or 1) - 1
+        local _, current = Guides.evaluate(id, {}, State.varValue)
+        tried = tried + 1
+        if not current and not State.groupsMet(State.requirements(id), a.need, a.needGroups) then error(id .. " looks finished without " .. (t.text or v)) end
+        vars[v] = before
+      end
+    end
+  end
+  eq(tried > 1500, true, "parts tried")
+end)
+
+test("a step with several parts is done with the last of them, and names what is left", function()
+  local all = Guides.get(1936).steps[1].all
+  eq(#all, 5); eq(all[4].name, "Buttercap"); eq(all[4].bit, 21)
+  local g = Guides.get(1936)
+  vars[all[1][1]] = 1 << all[1].bit | 1 << all[2].bit | 1 << all[3].bit | 1 << all[4].bit
+  local done, current = Guides.evaluate(1936, { [1] = true }, State.varValue)
+  eq(done[1], false, "a hand tick does not count"); eq(current, 1)
+  eq(table.concat(Guides.left(1936, 1, State.varValue), ","), "Snufftruffle")
+  eq(has(View.detail(1936, {}), "1 of 5 left: Snufftruffle."), true, "the line")
+  vars[all[1][1]] = vars[all[1][1]] | 1 << all[5].bit
+  done, current = Guides.evaluate(1936, {}, State.varValue)
+  eq(done[1], true); eq(current, 2)
+  -- a later step does not vouch for it
+  vars.HOUSE_DND_HARDMODE = 3
+  _, current = Guides.evaluate(2133, {}, State.varValue)
+  eq(current, 1, "the chests of 2133")
+  eq(has(View.detail(2133, {}), "9 of 9 left: Chest 1, Chest 2, Chest 3, Chest 4, Chest 5, Chest 6 and 3 more."), true, "the long line")
+  for id, guide in pairs(Guides.all()) do
+    for n, s in ipairs(guide.steps) do
+      if s.all then
+        if s.when or s.done or #s.all == 0 then error(id .. " step " .. n) end
+        for _, c in ipairs(s.all) do if type(c[2]) ~= "number" or c[2] < 1 then error(id .. " step " .. n .. " check") end end
+      end
+    end
+  end
+  eq(#g.steps, 3)
+end)
+
+test("every part of a split guide belongs to one step", function()
+  for _, id in ipairs({ 1843, 1932, 1936, 1944, 1947, 2022, 2138, 2241, 2606, 2646, 2742, 3327, 3613, 4031 }) do
+    local count = {}
+    for _, s in ipairs(Guides.get(id).steps) do
+      for _, c in ipairs(s.all or { s.when }) do
+        local key = tostring(c[1]) .. "/" .. tostring(c.bit) .. "/" .. c[2]
+        count[key] = (count[key] or 0) + 1
+      end
+    end
+    for _, t in ipairs(Data.achievements[id].tests) do
+      local key = tostring(t.vars[1]) .. "/" .. tostring(t.bit) .. "/" .. (t.need or 1)
+      if not count[key] then error(id .. " has no step for " .. (t.text or key)) end
+    end
+  end
+end)
+
+test("a step that is only a quest is done once the quest is", function()
+  local function at(id) local _, current = Guides.evaluate(id, {}, State.varValue) return current end
+  eq(at(3433), 1)
+  quests.QUEST_VORKATH = { hasFinishedQuest = true }
+  eq(at(3433), 1, "one of the two")
+  quests.QUEST_NECROMANCY_ORIGINS = { hasFinishedQuest = true }
+  eq(at(3433), 2)
+  eq(at(5100), 1)
+  quests[533] = { hasFinishedQuest = true }
+  eq(at(5100), 2, "a quest read by id")
+  for id, g in pairs(Guides.all()) do
+    for n, s in ipairs(g.steps) do
+      for _, q in ipairs(s.quests or {}) do if not Data.quests[q] then error(id .. " step " .. n .. " quest " .. q) end end
+    end
+  end
+end)
+
+test("hand ticks follow the step's text, and old ones its number", function()
+  -- 2355 says "Talk to Vanescula." more than once
+  local g, twice = Guides.get(2355), {}
+  for i, s in ipairs(g.steps) do if s.text == "Talk to Vanescula." then twice[#twice + 1] = i end end
+  eq(#twice > 1, true, "the same text twice")
+  Ticks.set(2355, twice[2], true)
+  eq(Ticks.get(2355)[twice[2]], true); eq(Ticks.get(2355)[twice[1]], nil)
+  Ticks.forget()
+  eq(Ticks.get(2355)[twice[2]], true, "after a restart")
+  eq(type(db.ticked.a2355[1]), "string")
+  -- a step more at the start moves the tick along
+  table.insert(g.steps, 1, { text = "Something new." })
+  eq(Ticks.get(2355)[twice[2] + 1], true); eq(Ticks.get(2355)[twice[2]], nil)
+  table.remove(g.steps, 1)
+  Ticks.set(2355, twice[2], false)
+  eq(next(Ticks.get(2355)), nil)
+  db.ticked = { a393 = { 1, 2, 5 }, a1936 = { 1 } }
+  Ticks.forget()
+  eq(Ticks.get(393)[2], true, "from before"); eq(Ticks.get(393)[5], nil, "a step its var ticks")
+  eq(next(Ticks.get(1936)), nil, "a step that ticks itself now")
+  Ticks.set(393, 3, true)
+  eq(#db.ticked.a393, 3); eq(Ticks.get(393)[1], true); eq(Ticks.get(393)[3], true)
+  for id in pairs(Guides.all()) do
+    local seen = {}
+    for _, name in pairs(Ticks.names(id)) do
+      if seen[name] then error(id .. " remembers two steps as " .. name) end
+      seen[name] = true
+    end
+  end
 end)
 
 test("finished work shows the claim as the next step", function()

@@ -63,6 +63,7 @@ local BUY = "You can skip ahead by buying the tier below on the Grand Exchange a
 
 G[3357] = smithy("The tier 10 robes come from Sostratus at Buried Bargains, one set free.", "Complete the Kili Row quest, which teaches tier 20.",
   "a tier 10 set, 2 lesser ensouled bars and 7 lesser ensouled cloth, with 15 Smithing and Crafting", LESSER)
+G[3357].steps[1].quests = { "NECROMANCY_CITY_SMITH" }
 weapons(G[3357].steps, 20, "1 lesser ensouled bar")
 robes(G[3357].steps, "", "Deathwarden", 20, 1, "%d lesser ensouled cloth")
 
