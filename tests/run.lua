@@ -462,6 +462,18 @@ test("the way to a step", function()
   eq(from(3200, 9600), "Not on this part of the map."); eq(from(12000, 3200), "Not on this part of the map.")
 end)
 
+test("every place belongs to a step that names the person", function()
+  local seen = {}
+  for _, p in ipairs(require("src/data/places")) do
+    local g = Guides.get(p[1])
+    local step = g and g.steps[p[2]]
+    if not step or not step.text:find(p[3], 1, true) then error(("%d step %d does not name %s"):format(p[1], p[2], p[3])) end
+    if seen[step] then error("twice: " .. p[1] .. " step " .. p[2]) end
+    seen[step] = true
+    eq(step.at[1], p[4], p[1] .. " step " .. p[2] .. " already had an arrow"); eq(step.at[2], p[5])
+  end
+end)
+
 test("a step can be reported and taken back", function()
   eq(Saved.toggleReport(394, 2, "1, 2, 0"), true)
   Saved.forget()

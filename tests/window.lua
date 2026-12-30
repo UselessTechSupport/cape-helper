@@ -246,6 +246,14 @@ check(shows("Trim"), "and it comes back")
 
 local function closed() for _, c in ipairs(find(top, "Cape Helper")) do if c.kind == "Text" then return false end end return true end
 
+-- the list is only built anew when a row changed
+Window.setFilter("todo")
+local first = find(top, "Stay Secure")[1]
+Window.refresh()
+cape.require("src/scanner").version = -1
+Window.refresh()
+check(find(top, "Stay Secure")[1] == first, "news that changes no row leaves the list alone")
+
 -- requirements, and the step a guide opens at
 Window.setCape(1784)
 Window.pick(1784)

@@ -179,7 +179,7 @@ G[290] = {
 G[291] = {
   tip = "Needs 90 Slayer. The monks are weak to air spells and can turn off your protection prayers.",
   steps = {
-    { text = "Talk to Ling on the south beach of Aminishi, east of the ship.", at = DOCK.aminishi },
+    { text = "Talk to Ling on the south beach of Aminishi, east of the ship.", at = { 4073, 1612, 0 } },
     { text = "Kill monks in the north of Aminishi for three books: The Path of the Monk, of the Elemental and of the Dragon (1 in 16, 32 and 64). Keep a few spirit dragon charms." },
     { text = "Talk to Ling again." },
     { text = "Use the dragon statue in the middle of the island to reach the spirit realm (one charm a minute), and talk to Yulong on the southern shore. Either choice works." },

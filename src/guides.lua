@@ -115,6 +115,11 @@ G[4038] = {
   },
 }
 
+for _, p in ipairs(require("src/data/places")) do
+  local step = G[p[1]].steps[p[2]]
+  step.at = step.at or { p[4], p[5], p[6] or 0 }
+end
+
 local Guides = {}
 
 ---@param id integer

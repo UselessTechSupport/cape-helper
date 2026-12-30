@@ -34,6 +34,7 @@ Everything is read from the client; nothing is sent anywhere.
 | `src/data/guides_comp_rest.lua` | Kili's Knowledge, Ancient Invention, the fort, clues, music and talents |
 | `src/data/guides_reaper.lua` | the 58 Reaper Crew bosses |
 | `src/data/guide_forms.lua` | builds steps that tick themselves from an achievement's own checks; use it for new guides |
+| `src/data/places.lua` | where the people some steps name stand; one line a step |
 | `src/journey.lua` | reads which cape is selected in the Adventure Guide's Journey; read-only |
 | `src/view.lua` | what the window says |
 | `src/window.lua`, `src/arrow.lua` | drawing |

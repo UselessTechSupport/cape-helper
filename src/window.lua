@@ -27,6 +27,7 @@ local popup
 local picked, tracking = nil, false
 local compact, follow, journeyCape = false, true, nil -- journeyCape is nil until first read, then false for none
 local shownDetail, shownVersion, shownStep
+local shownList, shownPlace -- the rows, and which list they are
 local distance, distanceTo -- the line that says how far the step is, and its tile
 
 local function layer() return ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__PLUGIN_BUILD_LAYER_TOP) end
@@ -47,9 +48,23 @@ end
 
 local function drawList()
   local rows, total, hidden = View.rows(root(), filter, query, { type = Saved.option("type"), areaTasks = Saved.option("areaTasks") })
-  local entries = {}
-  for i, r in ipairs(rows) do entries[i] = { label = r.label, id = r.id, colour = r.colour, selected = r.id == picked } end
-  list:SetEntries(entries)
+  local entries, key, listed = {}, {}, false
+  for i, r in ipairs(rows) do
+    entries[i] = { label = r.label, id = r.id, colour = r.colour, selected = r.id == picked }
+    key[i] = ("%d %s %d"):format(r.id, r.label, r.colour)
+    listed = listed or r.id == picked
+  end
+  -- a hundred rows are slow to build anew, and most news changes none of them
+  if not listed then key[#key + 1] = "none picked" end -- takes the mark off the row picked before
+  key = table.concat(key, "\n")
+  local place = ("%d %s %s %s"):format(root(), filter, query, Saved.option("type"))
+  if key ~= shownList then
+    list:SetEntries(entries)
+  elseif picked then
+    list:SetSelected(picked, true)
+  end
+  if place ~= shownPlace then list:SetScrollPosition(0) end
+  shownList, shownPlace = key, place
   if not Scanner.ready then
     count.content = ""
   elseif total == 0 then
