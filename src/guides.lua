@@ -9,6 +9,7 @@ local G = require("src/data/guides_comp")
 for achievement, guide in pairs(require("src/data/guides_trim")) do G[achievement] = guide end
 for achievement, guide in pairs(require("src/data/guides_arch")) do G[achievement] = guide end
 for achievement, guide in pairs(require("src/data/guides_salty_sandy")) do G[achievement] = guide end
+for achievement, guide in pairs(require("src/data/guides_farm")) do G[achievement] = guide end
 
 G[393] = {
   tip = "Free to play and no combat needed: almost nothing inside is aggressive.",
