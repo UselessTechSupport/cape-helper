@@ -1,0 +1,45 @@
+-- Builds guides whose steps tick themselves from the achievement's own checks, so no var is typed twice.
+local ACH = require("src/data/achievements").achievements
+
+local Forms = {}
+
+---@param id integer
+---@param n integer which of the achievement's checks
+local function when(id, n)
+  local t = ACH[id].tests[n]
+  return { t.vars[1], t.need or 1, bit = t.bit }, t.text
+end
+
+---Steps in order. Each is a text, or { text, at = { x, z, level }, t = n } where n is the check that ticks it.
+---With a single check, the last step gets it.
+---@param id integer
+---@param steps (string|table)[]
+---@param tip string?
+function Forms.walk(id, steps, tip)
+  local tests, out = ACH[id].tests or {}, {}
+  for i, s in ipairs(steps) do
+    if type(s) == "string" then s = { s } end
+    local n = s.t or (i == #steps and #tests == 1 and 1 or nil)
+    local w
+    if n then w = when(id, n) end
+    out[i] = { text = s[1], at = s.at, when = w }
+  end
+  return { tip = tip, steps = out }
+end
+
+---One step per check, in the game's order, each named after its check. Each is a text or { text, at = ... }.
+---@param id integer
+---@param hows (string|table)[]
+---@param tip string?
+function Forms.parts(id, hows, tip)
+  local out = {}
+  assert(#hows == #ACH[id].tests, "guide " .. id .. " has " .. #hows .. " parts")
+  for i, s in ipairs(hows) do
+    if type(s) == "string" then s = { s } end
+    local w, name = when(id, i)
+    out[i] = { text = name .. ": " .. s[1], at = s.at, when = w }
+  end
+  return { tip = tip, steps = out }
+end
+
+return Forms

@@ -632,8 +632,11 @@ G[2191] = {
 }
 
 G[277] = {
-  tip = "Needs What's Mine is Yours first.",
-  steps = { { text = "Do every task Doric and Boric give you at Doric's house, north of Falador.", at = { 2959, 3439, 0 } } },
+  tip = "Needs What's Mine is Yours first. Boosts do not work, and Doric's items must be smithed while you are on the task. If the stairs in the hut are missing, turn textures off and on again.",
+  steps = {
+    { text = "Do Doric's eight tasks, one after the other, in the hut north of Falador. 70 Smithing.", at = { 2959, 3439, 0 } },
+    { text = "Do Boric's three tasks, down the stairs in the same hut. 60 Mining." },
+  },
 }
 
 G[299] = {
