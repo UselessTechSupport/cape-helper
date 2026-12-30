@@ -2,6 +2,7 @@
 --   text   what to do
 --   at     { x, z, level } where, drawn as an arrow
 --   when   { var, value, bit = n } the step is done once the var, or that one bit of it, is at least value
+--          or { var, value, any = { vars } } once any of those is
 --   tick   it can be ticked by hand as well, for things the var may only notice later
 --   show   { { label, var }, ... } live numbers under the step
 -- A step with no `when` is ticked by hand, and counts as done once a later step with one is.
@@ -17,6 +18,7 @@ for achievement, guide in pairs(require("src/data/guides_quest_l")) do G[achieve
 for achievement, guide in pairs(require("src/data/guides_quest_s")) do G[achievement] = guide end
 for achievement, guide in pairs(require("src/data/guides_varrock")) do G[achievement] = guide end
 for achievement, guide in pairs(require("src/data/guides_comp_rest")) do G[achievement] = guide end
+for achievement, guide in pairs(require("src/data/guides_reaper")) do G[achievement] = guide end
 
 G[393] = {
   tip = "Free to play and no combat needed: almost nothing inside is aggressive.",
@@ -127,9 +129,12 @@ function Guides.evaluate(id, ticked, read)
   local steps, done, last = G[id].steps, {}, 0
   for i, s in ipairs(steps) do
     if s.when then
-      local v = read(s.when[1])
-      if v and s.when.bit then v = (v >> s.when.bit) & 1 end
-      done[i] = v ~= nil and v >= s.when[2]
+      done[i] = false
+      for _, name in ipairs(s.when.any or { s.when[1] }) do
+        local v = read(name)
+        if v and s.when.bit then v = (v >> s.when.bit) & 1 end
+        if v and v >= s.when[2] then done[i] = true end
+      end
       if done[i] then last = i end
       if s.tick and ticked[i] then done[i] = true end
     else

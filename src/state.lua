@@ -44,7 +44,8 @@ local function questDone(name)
 end
 
 local function varValue(name)
-  local v = var.VarPlayer[name]
+  local v
+  if type(name) == "number" then v = var.VarPlayer.FromID(name) else v = var.VarPlayer[name] end
   local value = v and v.value
   if value == true then return 1 end
   if value == false then return 0 end

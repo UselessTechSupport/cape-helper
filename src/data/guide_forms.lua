@@ -27,6 +27,20 @@ function Forms.walk(id, steps, tip)
   return { tip = tip, steps = out }
 end
 
+---For a boss: the last step is done once any of the counts (normal, hard mode, prestige) shows a kill.
+---@param id integer
+---@param steps (string|table)[]
+---@param tip string?
+function Forms.kill(id, steps, tip)
+  local out, any = {}, {}
+  for _, t in ipairs(ACH[id].tests) do for _, v in ipairs(t.vars) do any[#any + 1] = v end end
+  for i, s in ipairs(steps) do
+    if type(s) == "string" then s = { s } end
+    out[i] = { text = s[1], at = s.at, when = i == #steps and { any[1], 1, any = any } or nil }
+  end
+  return { tip = tip, steps = out }
+end
+
 ---One step per check, in the game's order, each named after its check. Each is a text or { text, at = ... }.
 ---@param id integer
 ---@param hows (string|table)[]

@@ -156,8 +156,8 @@ G[4917] = {
     canoe("north of the Blighted Cave", 20, "willow", 4354, 3352, "HAVENHYTHE_BOAT_STATION_WENDLEWICK_EAST_STATE"),
     canoe("west of the Deserted Mine", 20, "willow", 4304, 3145, "HAVENHYTHE_BOAT_STATION_WENDLEWICK_SOUTHEAST_STATE"),
     canoe("east of Amberfell", 40, "maple", 4467, 3372, "HAVENHYTHE_BOAT_STATION_AMBERFELL_EAST_STATE"),
-    canoe("south-east of Heathervein", 70, "yew", 4603, 3432, "MOONSYLVAR_WOOD_DISCOVERED_ANCIENT_WILLOW"),
-    canoe("north-west of Linbog Village", 80, "magic", 4590, 3284, "MOONSYLVAR_WOOD_DISCOVERED_SANGUINE_BEAR_CAVE"),
+    canoe("south-east of Heathervein", 70, "yew", 4603, 3432, -62025),
+    canoe("north-west of Linbog Village", 80, "magic", 4590, 3284, -62026),
   },
 }
 
@@ -185,7 +185,7 @@ G[5090] = {
   tip = "Needs Heralds of Crimson. Uncracked rocks give the legs, so use a weak pickaxe (bronze on veins, mithril on deposits, orikalkum on large deposits) and do not re-click. Once it cracks, empty it with your best one. About 10 to 12 legs an hour.",
   steps = {
     { text = "Mine colossal legs in the Exalted Quarry.", at = { 4556, 3429, 0 } },
-    { text = "Exchange 100 of them with Azur.", at = { 4556, 3429, 0 }, when = { "MOONSYLVAR_WOOD_SPIDER_CULT_LOCK_3_MULTIVAR", 100 }, show = { { "Handed in", "MOONSYLVAR_WOOD_SPIDER_CULT_LOCK_3_MULTIVAR" } } },
+    { text = "Exchange 100 of them with Azur.", at = { 4556, 3429, 0 }, when = { -62034, 100 }, show = { { "Handed in", -62034 } } },
   },
 }
 
@@ -193,9 +193,9 @@ G[5094] = {
   tip = "The biggest totem needs 105 Woodcutting and 105 Fletching.",
   steps = {
     { text = "Talk to Mossteeth, by the totem deposit pile in Fenmoor, south of Linbog Village." },
-    { text = "Chop petrified wood and fletch a toad totem.", at = { 4626, 3217, 0 }, when = { "MOONSYLVAR_WOOD_DISCOVERED_FENMOOR_EXIT", 1 } },
-    { text = "Fletch a mollusc totem.", when = { "MOONSYLVAR_WOOD_DISCOVERED_ANYA_PLUSH_CAVE", 1 } },
-    { text = "Fletch an elemental totem.", when = { "MOONSYLVAR_WOOD_SPIDER_CULT_LOCK_1_MULTIVAR", 1 } },
+    { text = "Chop petrified wood and fletch a toad totem.", at = { 4626, 3217, 0 }, when = { -62030, 1 } },
+    { text = "Fletch a mollusc totem.", when = { -62031, 1 } },
+    { text = "Fletch an elemental totem.", when = { -62032, 1 } },
   },
 }
 

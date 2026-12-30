@@ -80,7 +80,7 @@ config = loose("config", {
   Achievement = setmetatable({ FromID = function() return { progress = 0 } end }, { __index = function(_, k) return { progress = progress[k] or 0 } end }),
   Quest = setmetatable({ FromID = function() return { hasFinishedQuest = false } end }, { __index = function() return { hasFinishedQuest = false } end }),
 })
-var = { VarPlayer = setmetatable({}, { __index = function(_, k) return { value = vars[k] or 0 } end }), VarClient = setmetatable({ FromID = function(i) return { value = i == 8555 and journey[1] | journey[2] << 8 or 0 } end }, { __index = function() return { value = 0 } end }) }
+var = { VarPlayer = setmetatable({}, { __index = function(_, k) if k == "FromID" then return function(i) return { value = vars[i] or 0 } end end return { value = vars[k] or 0 } end }), VarClient = setmetatable({ FromID = function(i) return { value = i == 8555 and journey[1] | journey[2] << 8 or 0 } end }, { __index = function() return { value = 0 } end }) }
 Player = { IsAvailable = function() return true end, GetLevelUncapped = function() return 120 end }
 Event = setmetatable({}, { __index = function(t, k)
   local e = { Subscribe = function(n, f) events[k .. ":" .. tostring(n)] = f or n end, Unsubscribe = function(n) events[k .. ":" .. tostring(n)] = nil end }

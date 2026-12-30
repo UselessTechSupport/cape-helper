@@ -15,6 +15,7 @@ config = {
 }
 var = { VarPlayer = setmetatable({}, { __index = function(_, k)
   if missing[k] then return nil end
+  if k == "FromID" then return function(i) return not missing[i] and { value = vars[i] or 0 } or nil end end
   return { value = vars[k] or 0 }
 end }) }
 Player = { IsAvailable = function() return true end, GetLevelUncapped = function(s) return levels[s] or 1 end }
@@ -126,7 +127,7 @@ end)
 test("no two guide files cover the same achievement", function()
   local comp = require("src/data/guides_comp")
   local fresh = assert(loadfile("src/data/guides_comp.lua"))()
-  for _, file in ipairs({ "guides_trim", "guides_arch", "guides_salty_sandy", "guides_farm", "guides_sets", "guides_quest_a", "guides_quest_e", "guides_quest_l", "guides_quest_s", "guides_varrock", "guides_comp_rest" }) do
+  for _, file in ipairs({ "guides_trim", "guides_arch", "guides_salty_sandy", "guides_farm", "guides_sets", "guides_quest_a", "guides_quest_e", "guides_quest_l", "guides_quest_s", "guides_varrock", "guides_comp_rest", "guides_reaper" }) do
     for i in pairs(require("src/data/" .. file)) do
       if fresh[i] then error("two files have " .. i) end
       fresh[i] = true
@@ -141,7 +142,7 @@ test("trim and archaeology guides are well formed, with vars their achievement o
     for _, t in ipairs(a.tests or {}) do for _, v in ipairs(t.vars or {}) do known[v] = true end end
   end
   local new = {}
-  for _, file in ipairs({ "guides_trim", "guides_arch", "guides_salty_sandy", "guides_farm", "guides_sets", "guides_quest_a", "guides_quest_e", "guides_quest_l", "guides_quest_s", "guides_varrock", "guides_comp_rest" }) do for i, g in pairs(require("src/data/" .. file)) do new[i] = g end end
+  for _, file in ipairs({ "guides_trim", "guides_arch", "guides_salty_sandy", "guides_farm", "guides_sets", "guides_quest_a", "guides_quest_e", "guides_quest_l", "guides_quest_s", "guides_varrock", "guides_comp_rest", "guides_reaper" }) do for i, g in pairs(require("src/data/" .. file)) do new[i] = g end end
   for i, g in pairs(new) do
     if not Data.achievements[i] then error("no achievement " .. i) end
     for n, s in ipairs(g.steps) do
@@ -311,6 +312,35 @@ test("collecting steps follow one bit each, or a tick", function()
   eq(done[1], false) eq(done[2], true) eq(done[3], true) eq(done[4], false)
   eq(current, 1)
   vars.ELFCITY_MEMORY_BITMASK = nil
+end)
+
+test("every Reaper Crew boss has a guide whose last step any kind of kill ticks", function()
+  local bosses = Data.achievements[1779].children
+  eq(#bosses, 58, "bosses")
+  for _, id in ipairs(bosses) do
+    local g = Guides.get(id) or error("no guide for " .. id)
+    for _, t in ipairs(Data.achievements[id].tests) do
+      for _, name in ipairs(t.vars) do
+        vars = { [name] = 1 }
+        local done, current = Guides.evaluate(id, {}, State.varValue)
+        if not done[#g.steps] or current then error(id .. " does not see " .. name) end
+      end
+    end
+    vars = {}
+    local done, current = Guides.evaluate(id, {}, State.varValue)
+    if done[#g.steps] or current ~= 1 then error(id .. " is done without a kill") end
+  end
+end)
+
+test("counters the name list has wrong are read by id", function()
+  for _, id in ipairs({ 5090, 5098, 5100 }) do
+    for _, t in ipairs(Data.achievements[id].tests) do
+      for _, v in ipairs(t.vars) do if type(v) ~= "number" then error(id .. " reads " .. v) end end
+    end
+  end
+  vars = { [-62034] = 42 }
+  eq(State.varValue(-62034), 42, "by id")
+  vars = {}
 end)
 
 test("every achievement's detail can be written", function()

@@ -29,6 +29,9 @@ problems = []
 
 
 def var_name(v, wide, owner):
+    # From about here the name list is older than the cache: names sit on the wrong ids. Read those by id.
+    if v >= (61500 if wide else 13600):
+        return -v - 1 if wide else v
     name = (VARBIT if wide else VARP).get(v)
     if not name:
         problems.append("%d: no name for %s %d" % (owner, "varbit" if wide else "varp", v))
