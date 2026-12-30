@@ -1,65 +1,77 @@
-# JACA: Just Another Cape Assistant
+# JACA
 
-A RuneScape 3 plugin that tracks and guides the Quest, Master Quest (MQC), Completionist and Trimmed Completionist capes.
-Your progress is read from the game client. Settings, pins, hand ticks and reports are saved on this computer, and the plugin sends nothing anywhere.
+**Just Another Cape Assistant**: a RuneScape 3 plugin that tracks and guides the Quest, Master Quest (MQC), Completionist and Trimmed Completionist capes.
 
-It was called Cape Helper up to version 0.13.0. Thanks to Fafnir for the name suggestion.
+<p align="center">
+  <a href="docs/claimable.png"><img src="docs/claimable.png" height="165" alt="Claimable achievements on the Master Quest cape"></a>
+  <a href="docs/up-next.png"><img src="docs/up-next.png" height="165" alt="Up next on the Completionist cape"></a>
+  <a href="docs/compact.png"><img src="docs/compact.png" height="165" alt="A guide in the compact window"></a>
+  <br>
+  <sub>Claimable, Up next and Compact. Click one to enlarge it.</sub>
+</p>
 
-## Screenshots
+## Features
 
-**Claimable**: finished work that only needs a talk, hand-in or claim
+- **Know what to do next.** *Up next* lists what you can work on now, nearest to finished first.
+- **Never miss a reward.** *Claimable* lists finished work that only needs a talk, hand-in or claim.
+- **Follow a guide.** 638 guides, with an arrow and the distance where the place is known.
+- **See what is missing.** Every achievement shows what it needs first and what is left, with live counts.
+- **Open it from the game.** Select a cape in the Adventure Guide (Journey, Gielinor Complete) and JACA opens on it.
 
-<img src="docs/claimable.png" width="705" alt="The JACA window on the Master Quest cape, listing 21 claimable achievements">
+Your progress is read from the game client. Everything JACA saves stays on your computer, and it sends nothing anywhere.
 
-**Up next**: what you can work on now, nearest to finished first
-
-<img src="docs/up-next.png" width="707" alt="The JACA window on the Completionist cape, listing the achievements nearest to finished">
-
-**Compact**: only the open achievement, with its guide and how far the step is
-
-<img src="docs/compact.png" width="390" alt="The compact JACA window showing the guide for Deep and Bloody Experience">
-
-## What it does
-
-**Lists**
-
-- **Up next**: single achievements whose requirements you meet, nearest to finished first; area tasks are left out unless you turn them on in *Options*
-- **Claimable** (marked `[claim]`): the work is done and only a talk, hand-in or claim is left, or a reward earned along the way is waiting
-- **To do / Locked / Done**: the cape's own list; *Show parts* opens an achievement that is made of others. *Locked* starts with what is nearest to unlocked
-- **Type**: click it to go through quests and lore, activities, skills, combat and exploration
-- **Search**: names, and the tags `[guide]`, `[claim]` and `[pin]`
-- A list shows at most 110 rows; search to narrow it
-
-**One achievement**
-
-- What is needed first, then the guide if there is one, then the parts still left with their live counts
-- Most needed quests and achievements open with a click; *Back* returns
-- **Pin** keeps it at the top of every list
-- **Compact** hides the list and keeps only the open achievement
-
-**Guides** (marked `[guide]`)
-
-- 638 guides with 2,536 steps. About two thirds of the steps tick themselves; for the rest there is *Step done*
-- *Show arrow* points at the current step and says how far it is; 825 steps have a known place
-- A step with several parts names the ones left
-- *Undo step* takes back the last step ticked by hand, *Reset steps* all of that guide's
-- *Report step* notes a step that is wrong and where you stood; *Options* prints the list to the console
-- The guides are written from the RuneScape Wiki, and most have not been checked in game yet
-- Full quests, skill levels, Archaeology qualification parts and area tasks have no guide, only the live checklist
-
-**Options**: area tasks in Up next, the message when something becomes claimable, following the Adventure Guide, reported steps
-
-**In the Adventure Guide**: select one of the four capes under Journey, Gielinor Complete, and JACA opens on it; *Options* turns that off
+> [!NOTE]
+> The guides are written from the RuneScape Wiki, and most have not been checked in game yet. If a step is wrong, use *Report step*.
 
 ## Installing
 
 JACA runs in the RuneScape beta client and needs PrettyUI (mod.io id 6398181).
 
-1. Put this folder in the client's `dev_plugins` folder (`C:\ProgramData\Jagex\RuneScape-BETA\dev_plugins`) as `JACA`, next to PrettyUI in a folder named `prettyui`. Another folder works too, once `plugins_setpath` points at it.
-2. Refresh the plugin list with `prf` in the developer console, or restart the client, and enable JACA.
-3. After changing a file, reload with `prl JACA`. After a change to `plugin.json`, run `prf` first.
+1. Put this folder in `C:\ProgramData\Jagex\RuneScape-BETA\dev_plugins` as `JACA`, next to PrettyUI in a folder named `prettyui`.
+2. Run `prf` in the developer console, or restart the client, and enable JACA.
 
-## Layout
+To keep plugins in another folder, point the client at it with `plugins_setpath`.
+
+## Using it
+
+| In the window | What it does |
+| --- | --- |
+| **To do, Locked, Done** | The cape's own list. *Show parts* opens an achievement made of others; *Locked* starts with what is nearest to unlocked. |
+| **Type** | Click to go through quests and lore, activities, skills, combat and exploration. |
+| **Search** | Finds names and the tags `[guide]`, `[claim]` and `[pin]`. A list shows at most 110 rows. |
+| **Pin** | Keeps an achievement at the top of every list. |
+| **Compact** | Hides the list and keeps only the open achievement. |
+| **Needed first** | Click a quest or achievement to open it (most can be); *Back* returns. |
+| **Show arrow** | Points at the current step. |
+| **Step done** | For the steps JACA cannot see, about a third. The rest tick themselves. *Undo step* and *Reset steps* take ticks back. |
+| **Report step** | Notes a wrong step and where you stood, on your computer only. *Options* prints the list to the console. |
+| **Options** | Area tasks in *Up next* (off at first), the message when something becomes claimable, following the Adventure Guide, and reported steps. |
+
+Full quests, skill levels, Archaeology qualification parts and area tasks have no guide, only the live checklist.
+
+## For developers
+
+After changing a file, reload with `prl JACA`. After a change to `plugin.json`, run `prf` first.
+
+<details>
+<summary>Tests, data and release</summary>
+
+```sh
+lua tests/run.lua            # logic, Lua 5.4
+lua tests/window.lua         # the window on the real prettyui, needs ../prettyui
+
+# after a game update, from a freshly rebuilt RS3CacheMCP database
+python3 tools/build_data.py [path/to/rs3-cache.db]
+```
+
+Run these from the plugin's folder. Without a path, `build_data.py` looks for `../../RS3CacheMCP/data/rs3-cache.db`.
+
+For release, `plugin.json` needs a `contactEmailAddress`, and prettyui's mod.io id (6398181) in place of the folder name.
+
+</details>
+
+<details>
+<summary>What each file does</summary>
 
 | File | Job |
 | --- | --- |
@@ -82,12 +94,8 @@ JACA runs in the RuneScape beta client and needs PrettyUI (mod.io id 6398181).
 | `src/view.lua` | what the window says |
 | `src/window.lua`, `src/arrow.lua` | drawing |
 
-## Working on it
+</details>
 
-    python3 tools/build_data.py [path/to/rs3-cache.db]   # after a game update, from a freshly rebuilt RS3CacheMCP database
-    lua tests/run.lua                                    # logic, Lua 5.4
-    lua tests/window.lua                                 # the window on the real prettyui, needs ../prettyui
+---
 
-Run these from the plugin's folder. Without a path, `build_data.py` looks for `../../RS3CacheMCP/data/rs3-cache.db`.
-
-For release, `plugin.json` needs a `contactEmailAddress`, and prettyui's mod.io id (6398181) in place of the folder name.
+<sub>Called Cape Helper up to version 0.13.0. Thanks to Fafnir for the name suggestion.</sub>
