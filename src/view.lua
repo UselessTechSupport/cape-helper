@@ -10,7 +10,7 @@ View.MAX_DETAIL = 40
 
 View.CAPES = {
   { id = 1, label = "Quest" },
-  { id = 1783, label = "Master" },
+  { id = 1783, label = "MQC" },
   { id = 1784, label = "Comp" },
   { id = 1785, label = "Trim" },
 }

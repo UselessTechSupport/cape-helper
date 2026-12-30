@@ -194,79 +194,16 @@ for _ = 1, 20 do Window.pick(446) Window.pick(394) end
 Window.pick(446)
 check(live == before, "redrawing leaks no components")
 
--- Unified Logs: the real cape page when UNIFIEDLOGS names an unpacked copy, else a stand-in of its shape
-local logs = { state = { activeSection = "achievements" }, window = { root = {} }, activeView = { activeView = {} } }
-_G.__unifiedlogs_runtime = logs
-local openInLogs
-local UL = os.getenv("UNIFIEDLOGS")
-if UL then
-  local loaded, env = {}, setmetatable({}, { __index = _G })
-  function env.require(name)
-    if loaded[name] == nil then loaded[name] = assert(loadfile(UL .. "/" .. name .. ".lua", "t", env))() or true end
-    return loaded[name]
-  end
-  local function achievement(i, needs) return { id = i, configName = "A" .. i, name = "Logs " .. i, progress = 0, requirements = { achievements = needs or {} } } end
-  local all = { [394] = achievement(394), [446] = achievement(446), [3343] = achievement(3343), [1842] = achievement(1842), [99999] = achievement(99999) }
-  all[1784] = achievement(1784, { all[394], all[446], all[3343], all[1842], all[99999] })
-  config.Achievement = { FromID = function(i) return all[i] end, CHEEVO_COMP_CAPE_META = all[1784] }
-  local parent = new("Layer", top)
-  parent:SetSize(900, 600)
-  local page = env.require("features/achievements/cape_requirements_view").new(parent, {
-    width = 900, height = 600, cape = { achievementID = 1784, achievementConfig = "CHEEVO_COMP_CAPE_META", name = "Completionist Cape" },
-    snapshot = env.require("features/achievements/cape_requirements").NewSnapshot(), orderView = "linear", filterMode = "all", search = "",
-  })
-  logs.activeView.activeView = page
-  openInLogs = function(i)
-    if not i then return page:CloseGuide() end
-    local name = find(parent, "Logs " .. i)[1] or error("the logs do not list " .. i)
-    for _, c in ipairs(name.parent.kids) do if c.hooks.ONCLICK then return c.hooks.ONCLICK(c) end end
-  end
-  print("      (using the real Unified Logs page)")
-else
-  openInLogs = function(i) logs.activeView.activeView.selectedKey = i and "achievement:" .. i or nil end
-end
-
 progress.CHEEVO_STAY_SECURE = 0
 Window.setCompact(false)
-Window.pick(446)
-openInLogs(394)
-tick(10)
-check(shows("Take the way down beside it"), "opening an achievement in the logs shows its guide here")
-Window.pick(446)
-tick(60)
-check(not shows("Take the way down beside it"), "picking something else here is not undone")
+Window.pick(394)
+check(shows("Take the way down beside it") and shows("Stop following"), "picking an achievement shows its guide")
 click("Compact")
 check(not shows("Trim") and not shows("Search") and shows("Full list"), "compact hides the list")
 click("Full list")
 check(shows("Trim"), "and it comes back")
 
 local function closed() for _, c in ipairs(find(top, "Cape Helper")) do if c.kind == "Text" then return false end end return true end
-Window.toggle()
-openInLogs(3343)
-tick(10)
-check(closed(), "a closed window stays closed for something with no written guide")
-openInLogs(1842)
-tick(10)
-check(not closed() and shows("Climb down the tree roots") and shows("Full list"), "and opens compact for something with one")
-openInLogs(99999)
-tick(10)
-check(shows("Climb down the tree roots"), "an achievement outside the capes is ignored")
-click("Stop following")
-openInLogs(394)
-tick(10)
-check(shows("Climb down the tree roots"), "following can be turned off")
-check(db.picked.follow == false, "and that is saved")
-click("Follow")
-tick(10)
-check(shows("Take the way down beside it"), "and on again")
-for _, broken in ipairs({ {}, { state = 5 }, { state = { activeSection = "achievements" }, window = {} }, "gone" }) do
-  _G.__unifiedlogs_runtime = broken
-  tick(60)
-end
-_G.__unifiedlogs_runtime = nil
-tick(60)
-Window.pick(394)
-check(shows("Take the way down beside it") and shows("Stop following"), "a missing or changed Unified Logs does no harm")
 
 -- the Adventure Guide's Journey
 local function select(tier, step)
@@ -297,10 +234,13 @@ select(11, 0)
 check(db.picked.cape == 1, "and the quest cape")
 click("Stop following")
 select(11, 8)
-check(db.picked.cape == 1, "following can be turned off for the guide as well")
+check(db.picked.cape == 1, "following can be turned off")
+check(db.picked.follow == false, "and that is saved")
 click("Follow")
 tick(10)
 check(db.picked.cape == 1, "and turning it on again does not jump")
+select(11, 16)
+check(db.picked.cape == 1785, "but the next cape selected is followed")
 
 cape.PluginShutdown()
 check(events["Logic:capehelper"] == nil and next(arrows) == nil, "shutdown drops its events and arrow")

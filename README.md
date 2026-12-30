@@ -8,8 +8,8 @@ Everything is read from the client; nothing is sent anywhere.
 - **To do / Locked / Done**: the cape's own list; *Show parts* opens one that is made of others
 - **Detail**: what is needed first, then every remaining part with its live count
 - **Search**: names, and the tags `[guide]` and `[claim]`
+- **Compact**: hides the list and keeps only the open achievement
 - **In the Adventure Guide**: select a cape under Journey, Gielinor Complete, and Cape Helper opens on it; *Stop following* turns that off
-- **With Unified Logs** (optional): click an achievement on its cape page and Cape Helper shows the guide; *Compact* keeps only that part
 - **Guides** (marked `[guide]`): steps that tick themselves, with an arrow where the place is known
 
 ## Layout
@@ -28,7 +28,6 @@ Everything is read from the client; nothing is sent anywhere.
 | `src/data/guides_reaper.lua` | the 58 Reaper Crew bosses |
 | `src/data/guide_forms.lua` | builds steps that tick themselves from an achievement's own checks; use it for new guides |
 | `src/journey.lua` | reads which cape is selected in the Adventure Guide's Journey; read-only |
-| `src/unifiedlogs.lua` | reads which achievement is open in Unified Logs; read-only, checked against 1.1.3 |
 | `src/view.lua` | what the window says |
 | `src/window.lua`, `src/arrow.lua` | drawing |
 
@@ -37,6 +36,5 @@ Everything is read from the client; nothing is sent anywhere.
     python3 tools/build_data.py   # after a game update, once RS3CacheMCP is rebuilt
     lua tests/run.lua             # logic, Lua 5.4
     lua tests/window.lua          # the window on the real prettyui, needs ../prettyui
-    UNIFIEDLOGS=folder lua tests/window.lua   # the same with an unpacked copy of Unified Logs, worth doing when it updates
 
 For release, `plugin.json` needs a contact address and prettyui's mod.io id (6398181) in place of the folder name.

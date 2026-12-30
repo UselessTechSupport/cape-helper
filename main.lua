@@ -20,7 +20,6 @@ Event.Logic.Subscribe(EVENT, function()
   local news = Scanner.tick()
   ticks = ticks + 1
   if ticks % 10 == 0 then
-    Window.followLogs()
     Window.followJourney()
   end
   if news or ticks % 50 == 0 then Window.refresh() end
@@ -42,4 +41,4 @@ Event.ContentLayerReady.Subscribe(EVENT, function(event)
   button:Subscribe(ui.Hook.ONBUTTONPRESSED, function() Window.toggle() end)
 end)
 
-log("[cape-helper] 0.11.1 loaded")
+log("[cape-helper] 0.11.2 loaded")

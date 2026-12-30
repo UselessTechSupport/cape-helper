@@ -4,7 +4,6 @@ local Journey = require("src/journey")
 local Scanner = require("src/scanner")
 local State = require("src/state")
 local Ticks = require("src/ticks")
-local UnifiedLogs = require("src/unifiedlogs")
 local View = require("src/view")
 
 local W, H, LEFT = 720, 470, 320
@@ -20,7 +19,7 @@ local capeButtons, filterButtons, actionButtons = {}, {}, {}
 local cape, filter, query = 1784, "next", ""
 local path = {} -- achievements opened into, below the cape
 local picked, tracking = nil, false
-local compact, follow, followed, journeyCape = false, true, nil, nil -- journeyCape is nil until first read, then false for none
+local compact, follow, journeyCape = false, true, nil -- journeyCape is nil until first read, then false for none
 local shownDetail, shownVersion
 
 local function layer() return ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__PLUGIN_BUILD_LAYER_TOP) end
@@ -86,7 +85,7 @@ local function drawActions()
   end
   add(compact and "Full list" or "Compact", function() Window.setCompact(not compact) end)
   add(follow and "Stop following" or "Follow", function()
-    follow, followed = not follow, nil
+    follow = not follow
     save()
     drawDetail(true)
   end)
@@ -186,26 +185,6 @@ function Window.setCompact(on)
   compact = on
   save()
   drawAll()
-end
-
----Shows what was just opened in Unified Logs. A closed window only opens for something with a
----written guide, since the logs already show the plain checklist.
-function Window.followLogs()
-  if not follow then return end
-  local achievement = UnifiedLogs.selected()
-  if achievement == followed then return end
-  followed = achievement
-  if not achievement or not State.get(achievement) then return end
-  local closed = not win or win.root.hidden
-  if closed and not Guides.get(achievement) then return end
-  picked = achievement
-  if closed then
-    compact = true
-    Window.show()
-  else
-    drawAll()
-  end
-  save()
 end
 
 ---Opens on the cape just selected in the Adventure Guide's Journey. Closing the window keeps it
