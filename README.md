@@ -6,9 +6,18 @@ Your progress is read from the game client. Settings, pins, hand ticks and repor
 It was called Cape Helper up to version 0.13.0. Thanks to Fafnir for the name suggestion.
 
 ## Screenshots
-<img width="704" height="465" alt="image" src="https://github.com/user-attachments/assets/30688b01-9ef6-4fb0-8a86-f3d3fd17eed8" />
 
-Taken in version 0.13.0, when the window was still titled Cape Helper.
+**Claimable**: finished work that only needs a talk, hand-in or claim
+
+<img src="docs/claimable.png" width="705" alt="The JACA window on the Master Quest cape, listing 21 claimable achievements">
+
+**Up next**: what you can work on now, nearest to finished first
+
+<img src="docs/up-next.png" width="707" alt="The JACA window on the Completionist cape, listing the achievements nearest to finished">
+
+**Compact**: only the open achievement, with its guide and how far the step is
+
+<img src="docs/compact.png" width="390" alt="The compact JACA window showing the guide for Deep and Bloody Experience">
 
 ## What it does
 
@@ -48,7 +57,7 @@ JACA runs in the RuneScape beta client and needs PrettyUI (mod.io id 6398181).
 
 1. Put this folder in the client's `dev_plugins` folder (`C:\ProgramData\Jagex\RuneScape-BETA\dev_plugins`) as `JACA`, next to PrettyUI in a folder named `prettyui`. Another folder works too, once `plugins_setpath` points at it.
 2. Refresh the plugin list with `prf` in the developer console, or restart the client, and enable JACA.
-3. After changing a file, reload with `prl JACA`.
+3. After changing a file, reload with `prl JACA`. After a change to `plugin.json`, run `prf` first.
 
 ## Layout
 
