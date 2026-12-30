@@ -1,6 +1,7 @@
 -- From the plugin folder: lua tests/run.lua
 package.path = "./?.lua;" .. package.path
 
+local entity
 local progress, vars, quests, levels, db = {}, {}, {}, {}, {}
 local missing = {}
 config = {
@@ -19,17 +20,20 @@ var = { VarPlayer = setmetatable({}, { __index = function(_, k)
   return { value = vars[k] or 0 }
 end }) }
 PersistentDB = { GetStructuredData = function(_, k) return db[k] end, SetStructuredData = function(_, k, v) db[k] = v return true end }
-Player = { IsAvailable = function() return true end, GetLevelUncapped = function(s) return levels[s] or 1 end }
+Player = { IsAvailable = function() return true end, GetLevelUncapped = function(s) return levels[s] or 1 end, GetEntity = function() return entity end }
 
 local State, Scanner = require("src/state"), require("src/scanner")
 local Guides, View = require("src/guides"), require("src/view")
 local Data = require("src/data/achievements")
+local Saved, Where = require("src/saved"), require("src/where")
 
 local ran, failed = 0, 0
 local function clear(t) for k in pairs(t) do t[k] = nil end end
 local function test(name, fn)
   for _, t in ipairs({ progress, vars, quests, levels, db, missing }) do clear(t) end
   Scanner.reset()
+  Saved.forget()
+  entity = nil
   ran = ran + 1
   local ok, err = pcall(fn)
   if not ok then failed = failed + 1 end
@@ -366,6 +370,103 @@ test("a reward earned along the way is claimable while it waits", function()
   vars.QUEST_AMASCUT_MINING_LAMP_USED = 1
   Scanner.check(3431)
   eq(Scanner.claim[3431], false, "and is used")
+end)
+
+test("every achievement has a type the filter knows", function()
+  local known = { area = true, completionist = true }
+  for _, t in ipairs(View.TYPES) do known[t.id] = true end
+  for id, a in pairs(Data.achievements) do if not known[a.type] then error(id .. " " .. tostring(a.type)) end end
+  scan()
+  for _, r in ipairs((View.rows(1785, "next", "", { type = "skills" }))) do eq(Data.achievements[r.id].type, "skills", r.label) end
+end)
+
+test("area tasks can be left out of up next only", function()
+  for s = 0, 28 do levels[s] = 120 end
+  scan()
+  local _, all = View.rows(1785, "next", "")
+  local rows, total, hidden = View.rows(1785, "next", "", { areaTasks = false })
+  eq(hidden > 0, true, "some hidden"); eq(total + hidden, all)
+  for _, r in ipairs(rows) do if Data.achievements[r.id].type == "area" then error(r.label) end end
+  eq(select(3, View.rows(1785, "todo", "", { areaTasks = false })), 0)
+end)
+
+test("pinned ones head every list once, in the order pinned", function()
+  Saved.togglePin(1842) Saved.togglePin(394)
+  scan()
+  for _, f in ipairs(View.FILTERS) do
+    local rows = View.rows(1784, f.id, "", { type = "combat" })
+    eq(rows[1].id, 1842, f.id); eq(rows[2].id, 394, f.id)
+    for i = 3, #rows do if rows[i].id == 1842 or rows[i].id == 394 then error("twice in " .. f.id) end end
+  end
+  eq((View.rows(1784, "next", "[pin]"))[2].id, 394, "the tag can be searched")
+  eq(select(2, View.rows(1784, "next", "[pin]")), 2)
+  Saved.togglePin(1842)
+  Saved.forget()
+  eq(Saved.pinned(1842), false); eq(Saved.pinned(394), true, "kept")
+end)
+
+test("locked puts the nearest to unlocked first and says what is missing", function()
+  for s = 0, 28 do levels[s] = 120 end
+  levels[14] = 88
+  local count, row = State.missing(2783)
+  eq(count, 1); eq(row.text, "90 Mining")
+  scan()
+  local last = 0
+  for _, r in ipairs((View.rows(1784, "locked", ""))) do
+    local n = State.missing(r.id)
+    if n < last then error("order at " .. r.label) end
+    if n < 1 then error("locked by nothing: " .. r.label) end
+    last = n
+  end
+  -- whatever is locked says why, and what is ready misses nothing
+  for id in pairs(Data.achievements) do
+    local s = State.status(id)
+    if s == "locked" or s == "ready" then eq(State.missing(id) > 0, s == "locked", id .. " " .. s) end
+  end
+end)
+
+test("either way in counts what the nearer one misses", function()
+  local all = {}
+  for i, n in ipairs(Data.achievements[642].preNeed) do all[i] = n end
+  eq(State.missing(642) <= math.min(all[1], all[2]), true)
+end)
+
+test("a new claim is told once, and never at login", function()
+  for s = 0, 28 do levels[s] = 120 end
+  setmetatable(quests, { __index = function() return { hasFinishedQuest = true } end })
+  vars.ELFCITY_ME3_LAMP_SMITHING = 100
+  vars.MOTWL_MAIN = 61
+  scan()
+  eq(#Scanner.takeFresh(), 0, "those already waiting")
+  for _ = 1, 2000 do Scanner.tick() end
+  eq(#Scanner.takeFresh(), 0, "still quiet")
+  vars.ELFCITY_ME3_LAMP_SMITHING = 101
+  for _ = 1, 700 do Scanner.tick() end
+  local fresh = Scanner.takeFresh()
+  eq(#fresh, 1); eq(fresh[1], 2040)
+  vars.ELFCITY_ME3_LAMP_SMITHING = 100
+  for _ = 1, 700 do Scanner.tick() end
+  vars.ELFCITY_ME3_LAMP_SMITHING = 101
+  for _ = 1, 700 do Scanner.tick() end
+  eq(#Scanner.takeFresh(), 0, "not again")
+  setmetatable(quests, nil)
+end)
+
+test("the way to a step", function()
+  local at = { 3200, 3200, 0 }
+  eq(Where.text(at), nil, "nobody there")
+  local function from(x, z, level) entity = { coordGrid = { x = x, z = z, level = level or 0 } } return Where.text(at) end
+  eq(from(3200, 3201), "You are there."); eq(from(3200, 3201, 1), "You are there, on another floor.")
+  eq(from(3200, 3188), "About 12 tiles north."); eq(from(3082, 3090), "About 120 tiles north-east.")
+  eq(from(3300, 3210), "About 100 tiles west."); eq(from(3250, 3260), "About 60 tiles south-west.")
+  eq(from(3200, 9600), "Not on this part of the map."); eq(from(12000, 3200), "Not on this part of the map.")
+end)
+
+test("a step can be reported and taken back", function()
+  eq(Saved.toggleReport(394, 2, "1, 2, 0"), true)
+  Saved.forget()
+  eq(Saved.reported(394, 2), true); eq(Saved.reported(394, 1), false); eq(Saved.reports()[1].at, "1, 2, 0")
+  eq(Saved.toggleReport(394, 2), false); eq(#Saved.reports(), 0)
 end)
 
 test("the search finds the tags", function()

@@ -7,10 +7,15 @@ Everything is read from the client; nothing is sent anywhere.
 - **Claimable** (marked `[claim]`): the work is done and only a talk, hand-in or claim is left, or a reward earned along the way is waiting
 - **To do / Locked / Done**: the cape's own list; *Show parts* opens one that is made of others
 - **Detail**: what is needed first, then every remaining part with its live count
-- **Search**: names, and the tags `[guide]` and `[claim]`
+- **Type**: click it to go through quests and lore, activities, skills, combat and exploration
+- **Pin** keeps an achievement at the top of every list; **Locked** starts with what is nearest to unlocked
+- **Requirements** open with a click; *Back* returns
+- **Options**: area tasks in Up next, the message when something becomes claimable, following the Adventure Guide, reported steps
+- **Report step** notes a step that is wrong and where you stood, on this computer only; *Options* prints the list to the console
+- **Search**: names, and the tags `[guide]`, `[claim]` and `[pin]`
 - **Compact**: hides the list and keeps only the open achievement
-- **In the Adventure Guide**: select a cape under Journey, Gielinor Complete, and Cape Helper opens on it; *Stop following* turns that off
-- **Guides** (marked `[guide]`): steps that tick themselves, with an arrow where the place is known
+- **In the Adventure Guide**: select a cape under Journey, Gielinor Complete, and Cape Helper opens on it; *Options* turns that off
+- **Guides** (marked `[guide]`): steps that tick themselves, with an arrow and the distance where the place is known; *Undo step* takes back the last one ticked by hand
 
 ## Layout
 
@@ -20,6 +25,8 @@ Everything is read from the client; nothing is sent anywhere.
 | `src/state.lua` | done, ready or locked, and why |
 | `src/scanner.lua` | keeps all statuses current, 40 a tick |
 | `src/claims.lua` | which guides end in a claim, and whether only that is left |
+| `src/saved.lua` | options, pins and reported steps |
+| `src/where.lua` | how far a step is, and which way |
 | `src/ticks.lua` | steps ticked by hand |
 | `src/guides.lua` | the first few walkthroughs, the step format, and which step is current |
 | `src/data/guides_comp.lua`, `src/data/guides_trim.lua`, `src/data/guides_arch.lua`, `src/data/guides_salty_sandy.lua`, `src/data/guides_farm.lua`, `src/data/guides_sets.lua` | the Comp, Trim, Archaeology mastery, Arc, Menaphos and farm walkthroughs, then those for the Heart, Kili, Otto and War's Retreat sets |

@@ -1,4 +1,5 @@
 local Arrow = require("src/arrow")
+local Saved = require("src/saved")
 local Scanner = require("src/scanner")
 local Window = require("src/window")
 
@@ -22,6 +23,7 @@ Event.Logic.Subscribe(EVENT, function()
   if ticks % 10 == 0 then
     Window.followJourney()
   end
+  if news then Window.announce(Scanner.takeFresh()) end
   if news or ticks % 50 == 0 then Window.refresh() end
 end)
 
@@ -29,6 +31,7 @@ end)
 Event.GameStateChanged.Subscribe(EVENT, function()
   if Player.IsAvailable() then return end
   Scanner.reset()
+  Saved.forget()
   Arrow.set(nil)
 end)
 
@@ -41,4 +44,4 @@ Event.ContentLayerReady.Subscribe(EVENT, function(event)
   button:Subscribe(ui.Hook.ONBUTTONPRESSED, function() Window.toggle() end)
 end)
 
-log("[cape-helper] 0.11.2 loaded")
+log("[cape-helper] 0.12.0 loaded")

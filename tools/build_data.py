@@ -26,6 +26,8 @@ QUEST = {i: (n, d) for i, n, d in db.execute("select id,name,display from config
 VARP = dict(db.execute("select id,name from config where type='VarPlayer' and id>=0"))
 VARBIT = {-i - 1: n for i, n in db.execute("select id,name from varbit where domain='VarPlayer'")}
 problems = []
+# the first tab of the game's achievement list; names from the wiki's infoboxes
+TYPES = {4745: "completionist", 4746: "lore", 4754: "activities", 4766: "area", 4815: "skills", 4817: "combat", 4868: "exploration"}
 
 
 def var_name(v, wide, owner):
@@ -93,6 +95,7 @@ def record(aid):
         "desc": " ".join(d["text"] for d in a["description"] if d["kind"] == 0),
         "reward": a.get("reward", "").replace("<br>", ", "),
         "members": not a.get("free"),
+        "type": TYPES.get(a.get("category")),
         "skills": [{"level": s["level"], "ids": s["skills"], "group": s["ironman"]} for s in a.get("skills", [])],
         "goalSkills": [{"level": s["level"], "ids": s["skills"], "group": s["ironman"]} for s in a.get("skills2", [])],
         "preTests": tests(aid, a, ("varps", "wideVarps")),
@@ -100,6 +103,8 @@ def record(aid):
         "preNeed": a.get("skillCount", []), "preGroups": a.get("unk1D"),
         "need": a.get("progressCount", []), "needGroups": a.get("unk1F"),
     }
+    if not r["type"]:
+        problems.append("%d: unknown category %s" % (aid, a.get("category")))
     for key, known in (("quests", quest_ref), ("previous", ach_ref), ("children", ach_ref), ("questsDone", quest_ref)):
         r[key], r[key + "Groups"] = refs(aid, a, key, known)
 

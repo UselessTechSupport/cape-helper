@@ -100,7 +100,19 @@ local function achievementRow(id, group)
   return { kind = "achievement", id = id, text = a and a.name or ("Achievement " .. id), done = State.isDone(id), group = group or 0 }
 end
 
-local function questRow(name, group) return { kind = "quest", text = QUESTS[name] or tostring(name), done = questDone(name), group = group or 0 } end
+local questAchievement -- quest to the achievement that is only that quest
+
+local function achievementOf(quest)
+  if not questAchievement then
+    questAchievement = {}
+    for id, a in pairs(ACH) do
+      if a.questsDone and #a.questsDone == 1 and not a.children then questAchievement[a.questsDone[1]] = id end
+    end
+  end
+  return questAchievement[quest]
+end
+
+local function questRow(name, group) return { kind = "quest", id = achievementOf(name), text = QUESTS[name] or tostring(name), done = questDone(name), group = group or 0 } end
 
 local function collect(a, skills, quests, achievements, tests)
   local rows = {}
@@ -159,6 +171,36 @@ function State.groupsMet(rows, need, enough)
     if (done[i - 1] or 0) >= n then met = met + 1 end
   end
   return met >= math.min(enough or #need, #need)
+end
+
+---What still keeps an achievement locked: how much, and the first of it.
+---@param id integer
+---@return integer count
+---@return table? first the row
+function State.missing(id)
+  local a, rows = ACH[id], State.prerequisites(id)
+  local done, first, must = {}, {}, 0
+  for _, r in ipairs(rows) do
+    local g = r.group or 0
+    if r.done then done[g] = (done[g] or 0) + 1
+    else
+      if r.must then must = must + 1 end
+      first[g] = first[g] or r
+      if r.must then first.must = first.must or r end
+    end
+  end
+  local short = {}
+  for i, n in ipairs(a.preNeed or NONE) do
+    local left = n - (done[i - 1] or 0)
+    if left > 0 then short[#short + 1] = { left = left, row = first[i - 1] } end
+  end
+  table.sort(short, function(x, y) return x.left < y.left end)
+  -- when some groups are enough, only the nearest of them count
+  local groups = #(a.preNeed or NONE)
+  local wanted = math.min(a.preGroups or groups, groups) - (groups - #short)
+  local count, row = must, first.must
+  for i = 1, wanted do count, row = count + short[i].left, row or short[i].row end
+  return count, row
 end
 
 ---@param id integer

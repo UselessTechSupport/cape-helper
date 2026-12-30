@@ -33,6 +33,7 @@ function component:SetSize(w, h, wa, ha)
   self.height = (ha or 0) > 0 and p and p.height * ha + h or h
 end
 function component:SetHeight(h) self.height = h end
+function component:SetScrollPos(_, y) self.scrolled = y end
 function component:SetWidth(w) self.width = w end
 function component:Subscribe(hook, a, b) self.hooks[hook] = b or a end
 function component:Unsubscribe(hook) self.hooks[hook] = nil end
@@ -44,7 +45,7 @@ function component:Destroy()
   for i, k in ipairs(siblings) do if k == self then table.remove(siblings, i) break end end
   while self.kids[1] do self.kids[1]:Destroy() end
 end
-for _, n in ipairs({ "MoveToFront", "MoveToBack", "SetScrollSize", "SetScrollPos", "Setup", "SetOpCursor", "IterateStaticComponents", "SetOp", "ClearOps", "Add", "Select", "SetEntries", "Clear" }) do component[n] = function() end end
+for _, n in ipairs({ "MoveToFront", "MoveToBack", "SetScrollSize", "Setup", "SetOpCursor", "IterateStaticComponents", "SetOp", "ClearOps", "Add", "Select", "SetEntries", "Clear" }) do component[n] = function() end end
 
 function component:IterateDynamicComponents(fn) for _, k in ipairs({ table.unpack(self.kids) }) do if fn(k, true) then return end end end
 
@@ -81,7 +82,8 @@ config = loose("config", {
   Quest = setmetatable({ FromID = function() return { hasFinishedQuest = false } end }, { __index = function() return { hasFinishedQuest = false } end }),
 })
 var = { VarPlayer = setmetatable({}, { __index = function(_, k) if k == "FromID" then return function(i) return { value = vars[i] or 0 } end end return { value = vars[k] or 0 } end }), VarClient = setmetatable({ FromID = function(i) return { value = i == 8555 and journey[1] | journey[2] << 8 or 0 } end }, { __index = function() return { value = 0 } end }) }
-Player = { IsAvailable = function() return true end, GetLevelUncapped = function() return 120 end }
+local here = { x = 3082, z = 3300, level = 0 }
+Player = { IsAvailable = function() return true end, GetEntity = function() return { coordGrid = here } end, GetLevelUncapped = function() return 120 end }
 Event = setmetatable({}, { __index = function(t, k)
   local e = { Subscribe = function(n, f) events[k .. ":" .. tostring(n)] = f or n end, Unsubscribe = function(n) events[k .. ":" .. tostring(n)] = nil end }
   rawset(t, k, e)
@@ -92,7 +94,8 @@ HintList = { AddArrow = function(a) arrows[a.name] = a return true end, RemoveAr
 CoordFine = { new = function(level, x, y, z) return { level = level, x = x, y = y, z = z } end }
 CoordGrid = { new = function(p) return { ToCoordFine = function() return { level = p >> 28, x = (p >> 14 & 0x3FFF) * 512 + 256, z = (p & 0x3FFF) * 512 + 256 } end } end }
 Plugin = { resources = {} }
-log = function() end
+local logged = {}
+log = function(s) logged[#logged + 1] = s end
 formatStr = function(f, ...) local a, i = { ... }, 0 return (f:gsub("{}", function() i = i + 1 return tostring(a[i]) end)) end
 
 -- each plugin requires from its own folder
@@ -145,6 +148,11 @@ field.hooks.ONCONTENTCHANGED(field, 0, "stay sec")
 check(shows("1 shown"), "search narrows the list")
 click("Stay Secure")
 check(shows("1. > Climb down the hole"), "the guide shows its current step")
+check(shows("About 120 tiles north"), "and which way it is")
+local parts = live
+here.z = 3500
+tick(50)
+check(shows("About 80 tiles south") and live == parts, "which follows the player without a redraw")
 click("Show arrow")
 check(arrows["capehelper:step"] and arrows["capehelper:step"].coordFine.x == 3082 * 512 + 256, "the arrow stands on the step's tile")
 vars.SOS_WAR_REWARD = 1
@@ -171,8 +179,34 @@ Window.pick(1842)
 click("Step done")
 check(shows("1. Done: Climb down the tree roots"), "a step can be ticked by hand")
 check(db.ticked.a1842[1] == 1, "and the tick is saved")
+click("Undo step")
+check(shows("1. > Climb down the tree roots") and not shows("Undo step"), "and taken back")
+click("Step done")
 click("Reset steps")
 check(shows("1. > Climb down the tree roots"), "and reset")
+
+click("Report step")
+check(shows("Unreport step") and logged[#logged]:find("1842 Bag of Herbs, step 1, standing at 3082, 3500, 0: ", 1, true), "a wrong step can be reported, with the place")
+click("Options")
+check(shows("Reported steps  1") and shows("- Bag of Herbs, step 1"), "the options list it")
+local before = #logged
+click("Print them all")
+check(#logged == before + 2, "and print it")
+click("Clear the list")
+check(shows("Reported steps  0"), "and clear it")
+click("Area tasks in Up next")
+check(shows("Area tasks in Up next: on") and db.options.areaTasks == true, "an option changes with a click and is saved")
+click("Area tasks in Up next")
+click("Close options")
+check(shows("1. > Climb down the tree roots"), "closing the options brings the guide back")
+click("Pin")
+check(shows("Bag of Herbs  [pin]") and shows("Unpin"), "an achievement can be pinned")
+click("Unpin")
+check(not shows("[pin]"), "and unpinned")
+click("Type: All types")
+check(shows("Type: Quests & lore") and db.options.type == "lore", "the type can be changed")
+for _ = 1, 5 do click("Type: ") end
+check(shows("Type: All types"), "and comes round again")
 for _, c in ipairs({ 1, 1783, 1784, 1785 }) do
   for _, f in ipairs({ "next", "claim", "todo", "locked", "done" }) do Window.setCape(c) Window.setFilter(f) end
 end
@@ -183,9 +217,16 @@ check(doneButton.parent.x + doneButton.parent.width <= 720 - 24, "the filter but
 check(find(top, "Up next")[1].parent.x > find(top, "Trim")[1].parent.x + find(top, "Trim")[1].parent.width, "and keep clear of the cape buttons")
 Window.setCape(1784)
 click("Claimable")
+tick(900) -- a login has to settle before news is told
 vars.ELFCITY_ME3_LAMP_SMITHING = 101
 tick(400)
 check(shows("Uncorrupted Ore  [claim]  [guide]"), "finished work turns up under Claimable")
+check(shows("Claimable ("), "and the button counts it")
+local function box(text) local c = find(top, text)[1] while c and not (c.parent and c.kind == "Layer" and c.hooks.ONCLICK) do c = c.parent end return c end
+check(box("Up next").x > box("Trim").x + box("Trim").width and box("Done").x + box("Done").width <= 720 - 24, "without running into the others")
+check(shows("NOW CLAIMABLE"), "and a message tells")
+for _ = 1, 260 do for name, f in pairs(events) do if name:find("achievement_popup") then f() end end end
+check(not shows("NOW CLAIMABLE"), "which goes by itself")
 Window.setFilter("done")
 Window.pick(446)
 check(shows("...and 1361 more"), "a very long checklist is capped")
@@ -197,13 +238,44 @@ check(live == before, "redrawing leaks no components")
 progress.CHEEVO_STAY_SECURE = 0
 Window.setCompact(false)
 Window.pick(394)
-check(shows("Take the way down beside it") and shows("Stop following"), "picking an achievement shows its guide")
+check(shows("Take the way down beside it"), "picking an achievement shows its guide")
 click("Compact")
 check(not shows("Trim") and not shows("Search") and shows("Full list"), "compact hides the list")
 click("Full list")
 check(shows("Trim"), "and it comes back")
 
 local function closed() for _, c in ipairs(find(top, "Cape Helper")) do if c.kind == "Text" then return false end end return true end
+
+-- requirements, and the step a guide opens at
+Window.setCape(1784)
+Window.pick(1784)
+local link
+for _, c in ipairs(find(top, "- ")) do if c.hooks.ONCLICK and c.content:sub(1, 2) == "- " then link = link or c end end
+local words = link.content
+link.hooks.ONCLICK(link)
+check(db.picked.picked ~= 1784 and shows("Back"), "a requirement opens with a click")
+click("Back")
+check(db.picked.picked == 1784 and shows(words) and not shows("Back"), "and Back returns")
+local guides, longest = cape.require("src/guides"), nil
+for i, g in pairs(guides.all()) do
+  local byHand = #g.steps >= 6 and State.status(i) == "ready"
+  for n = 1, #g.steps - 1 do byHand = byHand and not g.steps[n].when and not g.steps[n].done end
+  if byHand and (not longest or i < longest) then longest = i end
+end
+local at, ticks = #guides.get(longest).steps, {}
+for i = 1, at - 1 do ticks[i] = i end
+db.ticked["a" .. longest] = ticks
+Window.pick(longest)
+local mark = find(top, at .. ". > ")[1]
+local view = mark
+while view and not view.scrolled do view = view.parent end
+check(view.scrolled > 0 and mark.y >= view.scrolled and mark.y < view.scrolled + 200, "a long guide opens at the step to do now")
+Window.setCompact(true)
+for _, n in ipairs({ "Options", "Pin", "Report step", "Undo step" }) do
+  local b = box(n)
+  check(b.x + b.width <= 400 - 12 and b.y + b.height <= 470 - 40, n .. " fits the compact window")
+end
+Window.setCompact(false)
 
 -- the Adventure Guide's Journey
 local function select(tier, step)
@@ -232,11 +304,12 @@ select(11, 6)
 check(not closed() and db.picked.cape == 1783, "the master quest cape opens too")
 select(11, 0)
 check(db.picked.cape == 1, "and the quest cape")
-click("Stop following")
+click("Options")
+click("Follow the cape")
 select(11, 8)
 check(db.picked.cape == 1, "following can be turned off")
 check(db.picked.follow == false, "and that is saved")
-click("Follow")
+click("Follow the cape")
 tick(10)
 check(db.picked.cape == 1, "and turning it on again does not jump")
 select(11, 16)

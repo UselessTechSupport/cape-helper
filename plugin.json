@@ -1,6 +1,6 @@
 {
     "name": "Cape Helper",
-    "version": "0.11.2",
+    "version": "0.12.0",
     "hasSettingsIcon": false,
     "hasRibbonIcon": true,
     "requiredDependencies": {"prettyui": "prettyui"}
