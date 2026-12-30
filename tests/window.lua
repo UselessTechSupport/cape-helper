@@ -115,7 +115,7 @@ local baseline = live
 local _, cape = plugin("./")
 local Window, State = cape.require("src/window"), cape.require("src/state")
 
-local function tick(n) for _ = 1, n do events["Logic:capehelper"]() end end
+local function tick(n) for _ = 1, n do events["Logic:jaca"]() end end
 local function find(c, text, out)
   out = out or {}
   if not c.dead and not c.hidden then
@@ -133,7 +133,7 @@ local function click(text)
 end
 local function check(ok, what) if not ok then error(what, 2) end print("ok    " .. what) end
 
-events["ContentLayerReady:capehelper"]({ component = new("Layer", top) })
+events["ContentLayerReady:jaca"]({ component = new("Layer", top) })
 Window.show()
 check(shows("Reading your achievements"), "opens before the first scan")
 tick(60)
@@ -154,7 +154,7 @@ here.z = 3500
 tick(50)
 check(shows("About 80 tiles south") and live == parts, "which follows the player without a redraw")
 click("Show arrow")
-check(arrows["capehelper:step"] and arrows["capehelper:step"].coordFine.x == 3082 * 512 + 256, "the arrow stands on the step's tile")
+check(arrows["jaca:step"] and arrows["jaca:step"].coordFine.x == 3082 * 512 + 256, "the arrow stands on the step's tile")
 vars.SOS_WAR_REWARD = 1
 tick(50)
 check(shows("1. Done: Climb down") and shows("2. > Take the way down"), "the step ticks itself from the game's var")
@@ -244,7 +244,7 @@ check(not shows("Trim") and not shows("Search") and shows("Full list"), "compact
 click("Full list")
 check(shows("Trim"), "and it comes back")
 
-local function closed() for _, c in ipairs(find(top, "Cape Helper")) do if c.kind == "Text" then return false end end return true end
+local function closed() for _, c in ipairs(find(top, "JACA")) do if c.kind == "Text" then return false end end return true end
 
 -- the list is only built anew when a row changed
 Window.setFilter("todo")
@@ -324,5 +324,5 @@ select(11, 16)
 check(db.picked.cape == 1785, "but the next cape selected is followed")
 
 cape.PluginShutdown()
-check(events["Logic:capehelper"] == nil and next(arrows) == nil, "shutdown drops its events and arrow")
+check(events["Logic:jaca"] == nil and next(arrows) == nil, "shutdown drops its events and arrow")
 print(("%d components before, %d after (the hub page is the client's)"):format(baseline, live))

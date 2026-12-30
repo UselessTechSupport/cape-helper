@@ -1,5 +1,5 @@
 -- One arrow over the current step's tile.
-local NAME = "capehelper:step"
+local NAME = "jaca:step"
 local HEIGHT = 900
 
 local Arrow = {}

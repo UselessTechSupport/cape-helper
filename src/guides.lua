@@ -9,7 +9,8 @@
 --   show   { { label, var }, ... } live numbers under the step
 --   done   { { var, value, bit = n, most = m }, ... } the work is done, though the achievement itself only sees the claim
 --          after it. All of them must hold, or one with any = true. It can still be ticked by hand.
--- A step with no `when` or `all` is ticked by hand, and counts as done once a later step with one is.
+-- A step with none of `when`, `all`, `quests` or `done` is only ticked by hand. Any step without `when` or `all` also counts
+-- as done once a later step has ticked itself, except one with `done` that comes before a claim still open.
 local State = require("src/state")
 local G = require("src/data/guides_comp")
 for achievement, guide in pairs(require("src/data/guides_trim")) do G[achievement] = guide end

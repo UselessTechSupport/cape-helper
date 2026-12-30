@@ -104,7 +104,7 @@ local function report(achievement, step)
   local x, z, level = Where.player()
   local at = x and ("%d, %d, %d"):format(x, z, level) or ""
   local text = Guides.get(achievement).steps[step].text
-  if Saved.toggleReport(achievement, step, at, text) then log("[cape-helper] reported " .. Window.reportText({ id = achievement, step = step, at = at, text = text })) end
+  if Saved.toggleReport(achievement, step, at, text) then log("[jaca] reported " .. Window.reportText({ id = achievement, step = step, at = at, text = text })) end
 end
 
 ---@return integer top where the buttons start
@@ -201,8 +201,8 @@ local function optionLines()
     return lines
   end
   lines[#lines + 1] = { text = "Print them all to the console", colour = View.COLOUR.claim, action = function()
-    log(("[cape-helper] %d reported steps"):format(#reports))
-    for _, r in ipairs(reports) do log("[cape-helper] " .. Window.reportText(r)) end
+    log(("[jaca] %d reported steps"):format(#reports))
+    for _, r in ipairs(reports) do log("[jaca] " .. Window.reportText(r)) end
   end }
   lines[#lines + 1] = { text = "Clear the list", colour = View.COLOUR.locked, action = Saved.clearReports }
   for _, r in ipairs(reports) do
@@ -229,7 +229,7 @@ function drawDetail(force)
   key = table.concat(key, "\n")
   if key == shownDetail and not force then return drawDistance() end
   local showing = options and "options" or picked
-  local same = shownDetail ~= nil and detail and detail.capeHelperID == showing
+  local same = shownDetail ~= nil and detail and detail.jacaID == showing
   local scroll = same and detail.scrollY or 0
   shownDetail = key
 
@@ -242,7 +242,7 @@ function drawDetail(force)
     width = compact and COMPACT_W - 36 or W - LEFT - 52,
     height = drawActions() - 8 - y,
   })
-  detail.capeHelperID = showing
+  detail.jacaID = showing
   local step, stepLabel
   for i, l in ipairs(lines) do
     if l.title then
@@ -282,8 +282,8 @@ local drawFilters
 
 local function drawButtons()
   drawFilters()
-  for _, b in ipairs(capeButtons) do b:SetActive(b.capeHelperID == cape) end
-  for _, b in ipairs(filterButtons) do b:SetActive(b.capeHelperID == filter) end
+  for _, b in ipairs(capeButtons) do b:SetActive(b.jacaID == cape) end
+  for _, b in ipairs(filterButtons) do b:SetActive(b.jacaID == filter) end
 end
 
 local function applyLayout()
@@ -371,7 +371,7 @@ function drawFilters()
     for _, f in ipairs(View.FILTERS) do
       local label = f.id == "claim" and n > 0 and ("%s (%d)"):format(f.label, n) or f.label
       local b = prettyui.SimpleButton.new(win.content, label, function() Window.setFilter(f.id) end, { x = x, y = 8 })
-      b.capeHelperID = f.id
+      b.jacaID = f.id
       filterButtons[#filterButtons + 1] = b
       x = x + b.root.width + 6
     end
@@ -381,7 +381,7 @@ function drawFilters()
       for _, b in ipairs(filterButtons) do b.root:SetPos(b.root.x - over, 8) end
     end
   end
-  if typeButtons[1] and typeButtons[1].capeHelperID == kind then return end
+  if typeButtons[1] and typeButtons[1].jacaID == kind then return end
   if typeButtons[1] then typeButtons[1]:Destroy() end
   for i, t in ipairs(View.TYPES) do
     if t.id == kind then
@@ -389,7 +389,7 @@ function drawFilters()
         Saved.setOption("type", (View.TYPES[i + 1] or View.TYPES[1]).id)
         drawAll()
       end, { x = 12, y = 108 })
-      b.capeHelperID = kind
+      b.jacaID = kind
       typeButtons[1] = b
     end
   end
@@ -412,7 +412,7 @@ local function build()
   local maxX, maxY = math.max(0, (parent.width or 0) - 80), math.max(0, (parent.height or 0) - 40)
   win = prettyui.Window.new(parent, {
     categoryID = "auto", -- one category holds about 235 controls, less than a long list needs
-    title = "Cape Helper",
+    title = "JACA",
     x = math.max(0, math.min(pos.x or 120, maxX)),
     y = math.max(0, math.min(pos.y or 100, maxY)),
     width = W,
@@ -425,7 +425,7 @@ local function build()
   local x = 12
   for _, c in ipairs(View.CAPES) do
     local b = prettyui.SimpleButton.new(content, c.label, function() Window.setCape(c.id) end, { x = x, y = 8 })
-    b.capeHelperID = c.id
+    b.jacaID = c.id
     capeButtons[#capeButtons + 1] = b
     x = x + b.root.width + 6
   end

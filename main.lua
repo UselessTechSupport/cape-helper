@@ -4,7 +4,7 @@ local Scanner = require("src/scanner")
 local Ticks = require("src/ticks")
 local Window = require("src/window")
 
-local EVENT = "capehelper"
+local EVENT = "jaca"
 local ticks = 0
 
 ---Client lifecycle hook: runs when the plugin is disabled or reloaded.
@@ -42,8 +42,8 @@ Event.ContentLayerReady.Subscribe(EVENT, function(event)
   local button = ui.Button.new(event.component)
   button:SetPos(12, 12)
   button:SetSize(-24, 30, 1)
-  button.stylesheetID, button.label = id.StyleSheet.BUTTON_DEFAULT, "Open Cape Helper"
+  button.stylesheetID, button.label = id.StyleSheet.BUTTON_DEFAULT, "Open JACA"
   button:Subscribe(ui.Hook.ONBUTTONPRESSED, function() Window.toggle() end)
 end)
 
-log("[cape-helper] 0.13.0 loaded")
+log("[jaca] 0.14.0 loaded")
