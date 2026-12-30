@@ -26,12 +26,6 @@ function State.progress(id)
   return type(p) == "number" and p or nil
 end
 
----@param id integer
-function State.isDone(id)
-  local p = State.progress(id)
-  return p == COMPLETE or p == GRACE
-end
-
 ---@param name string|integer the id for a quest newer than our name lists
 local function questConfig(name)
   if type(name) == "number" then return config.Quest.FromID(name) end
@@ -43,6 +37,20 @@ local function questDone(name)
   return q ~= nil and q.hasFinishedQuest == true
 end
 
+---An achievement that is only quests is done once they are, whatever its own progress says.
+local function questsAllDone(a)
+  if not a or not a.questsDone or a.tests or a.children or a.goalSkills then return false end
+  for _, q in ipairs(a.questsDone) do if not questDone(q) then return false end end
+  return true
+end
+
+---@param id integer
+function State.isDone(id)
+  local p = State.progress(id)
+  if p == COMPLETE or p == GRACE then return true end
+  return p ~= DEPRECATED and questsAllDone(ACH[id])
+end
+
 local function varValue(name)
   local v
   if type(name) == "number" then v = var.VarPlayer.FromID(name) else v = var.VarPlayer[name] end
@@ -52,6 +60,7 @@ local function varValue(name)
   return type(value) == "number" and value or nil
 end
 State.varValue = varValue
+State.questDone = questDone
 
 ---Now and needed for one test; now is nil when a var cannot be read.
 local function testValue(t)
@@ -157,8 +166,8 @@ end
 ---@return number fraction 0 to 1
 function State.status(id)
   local p = State.progress(id)
+  if State.isDone(id) then return State.DONE, 1 end
   if p == nil then return State.UNKNOWN, 0 end
-  if p == COMPLETE or p == GRACE then return State.DONE, 1 end
   if p == DEPRECATED then return State.RETIRED, 0 end
   local fraction = math.max(0, math.min(1, p / 10000))
   if not State.groupsMet(State.prerequisites(id), ACH[id].preNeed, ACH[id].preGroups) then return State.LOCKED, fraction end

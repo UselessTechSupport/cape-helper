@@ -262,6 +262,11 @@ local function build()
     filterButtons[#filterButtons + 1] = b
     x = x + b.root.width + 6
   end
+  -- the font decides how wide they are: move the row left when it would run off the edge
+  local over = x - 6 - (W - 24)
+  if over > 0 then
+    for _, b in ipairs(filterButtons) do b.root:SetPos(b.root.x - over, 8) end
+  end
 
   summary = prettyui.Text.new(content, { x = 14, y = 46, width = W - 40, height = 22, maxLines = 1, text = "" })
   search = prettyui.TextField.new(content, {

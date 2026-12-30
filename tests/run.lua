@@ -185,6 +185,17 @@ test("progress values become statuses", function()
   eq(s, "ready"); eq(f, 0.2232, "fraction")
 end)
 
+test("a finished quest finishes its achievement, even when the achievement lags behind", function()
+  eq(State.status(5119), "ready")
+  quests[535] = { hasFinishedQuest = true }
+  eq(State.status(5119), "done"); eq(State.isDone(5119), true)
+  scan()
+  eq((Scanner.tally(1)), 1, "counted for the quest cape")
+  -- one with work beside the quest still asks its own progress
+  quests[Data.achievements[18].questsDone[1]] = { hasFinishedQuest = true }
+  eq(State.status(18) == "done", false, "Druidic Ritual")
+end)
+
 test("a missing level locks an achievement", function()
   levels[14] = 89; eq(State.status(2783), "locked")
   levels[14] = 90; eq(State.status(2783), "ready")
@@ -306,13 +317,55 @@ test("one-step claims wait for what they need, and every claim is in a cape with
   scan()
   eq(Scanner.claim[2145], true, "Cook's Assistant done")
   setmetatable(quests, nil)
-  local inCape, seen = {}, {}
+  local inCape = {}
   for _, c in ipairs(View.CAPES) do for _, id in ipairs(State.leaves(c.id)) do inCape[id] = true end end
-  for _, id in ipairs(require("src/claims").ids) do
-    if not inCape[id] or not Guides.get(id) or seen[id] then error("claim " .. id) end
-    seen[id] = true
-    if #Guides.get(id).steps == 1 and #State.prerequisites(id) == 0 then error("nothing holds back " .. id) end
+  for id, from in pairs(require("src/claims").first) do
+    if not inCape[id] or not Guides.get(id).steps[from] then error("claim " .. id) end
+    if from == 1 and #State.prerequisites(id) == 0 then error("nothing holds back " .. id) end
   end
+end)
+
+test("several rewards to pick up are claimable until the last one is", function()
+  for s = 0, 28 do levels[s] = 120 end
+  setmetatable(quests, { __index = function() return { hasFinishedQuest = true } end })
+  vars.MOTWL_MAIN, vars.MOTWL_REWARD_AGILITY, vars.MOTWL_REWARD_CRAFTING, vars.MOTWL_REWARD_WOODCUTTING = 61, 1, 1, 1
+  scan()
+  eq(Scanner.claim[2131], true, "only Explorer Jack's coins left")
+  vars.MOTWL_REWARD_AGILITY = 0
+  Scanner.check(2131)
+  eq(Scanner.claim[2131], true, "two left")
+  eq(Scanner.claim[2136], false, "the cabbage has to be kicked first")
+  vars.OWEN1_CABBAGE_REWARD = 1
+  Scanner.check(2136)
+  eq(Scanner.claim[2136], true, "then only lamps and runes")
+  levels[16] = 54
+  Scanner.check(2131)
+  eq(Scanner.claim[2131], false, "a level short")
+  setmetatable(quests, nil)
+end)
+
+test("a reward earned along the way is claimable while it waits", function()
+  local Claims = require("src/claims")
+  for id in pairs(Claims.waiting) do if not Guides.get(id) then error("no guide " .. id) end end
+  eq(#Claims.readLamps(), 40)
+  for _, l in ipairs(Claims.readLamps()) do if not l.quest then error("no quest for " .. l.var) end end
+  scan()
+  eq(Scanner.claim[3099], false, "no scarabs"); eq(Scanner.claim[3431], false, "no quests")
+  vars.DUEL_ARENA_REMOVAL_SCARABS_CAUGHT = 499
+  Scanner.check(3270)
+  eq(Scanner.claim[3270], true, "250 reached")
+  vars.DUEL_ARENA_REMOVAL_REWARD_SHOP_SUCCESS_CHANCE_UNLOCKED = 1
+  Scanner.check(3270)
+  eq(Scanner.claim[3270], false, "claimed, and short of 500")
+  quests.QUEST_AMASCUT = { hasFinishedQuest = true }
+  Scanner.check(3431)
+  eq(Scanner.claim[3431], false, "level 60 needed")
+  levels[14] = 60 -- Mining
+  Scanner.check(3431)
+  eq(Scanner.claim[3431], true, "the Mining lamp can be used")
+  vars.QUEST_AMASCUT_MINING_LAMP_USED = 1
+  Scanner.check(3431)
+  eq(Scanner.claim[3431], false, "and is used")
 end)
 
 test("the search finds the tags", function()

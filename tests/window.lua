@@ -71,7 +71,7 @@ for _, k in ipairs({ "Layer", "Text", "Sprite", "Rectangle", "Line", "InputField
   ui[k] = { new = function(parent, cat, dyn) return new(k, parent, cat, dyn) end }
 end
 ui.Margin = { new = function() return {} end }
-local font = { baseline = 18, GetStringWidth = function(_, s) return #s * 7 end, GetStringLineCount = function(_, s, w) return math.max(1, math.ceil(#s * 7 / w)) end }
+local font = { baseline = 18, GetStringWidth = function(_, s) return #s * 9 end, GetStringLineCount = function(_, s, w) return math.max(1, math.ceil(#s * 7 / w)) end }
 local ids = setmetatable({}, { __index = function() return setmetatable({}, { __index = function() return 1 end }) end })
 id = ids
 config = loose("config", {
@@ -180,6 +180,7 @@ local claim = find(top, "Claimable")[1]
 local doneButton = find(top, "Done")[1]
 while doneButton.parent.parent ~= claim.parent.parent do doneButton = doneButton.parent end
 check(doneButton.parent.x + doneButton.parent.width <= 720 - 24, "the filter buttons fit the window")
+check(find(top, "Up next")[1].parent.x > find(top, "Trim")[1].parent.x + find(top, "Trim")[1].parent.width, "and keep clear of the cape buttons")
 Window.setCape(1784)
 click("Claimable")
 vars.ELFCITY_ME3_LAMP_SMITHING = 101

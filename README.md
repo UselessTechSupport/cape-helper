@@ -4,7 +4,7 @@ Tracks and guides the Quest, Master quest, Completionist and Trimmed completioni
 Everything is read from the client; nothing is sent anywhere.
 
 - **Up next**: single achievements whose requirements you meet, nearest to finished first
-- **Claimable** (marked `[claim]`): the work is done and only a talk, hand-in or claim is left
+- **Claimable** (marked `[claim]`): the work is done and only a talk, hand-in or claim is left, or a reward earned along the way is waiting
 - **To do / Locked / Done**: the cape's own list; *Show parts* opens one that is made of others
 - **Detail**: what is needed first, then every remaining part with its live count
 - **Search**: names, and the tags `[guide]` and `[claim]`

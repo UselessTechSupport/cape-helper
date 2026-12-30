@@ -1,4 +1,5 @@
 -- What is finished but for a talk, a hand-in or a claim.
+local Data = require("src/data/achievements")
 local Guides = require("src/guides")
 local State = require("src/state")
 local Ticks = require("src/ticks")
@@ -18,24 +19,92 @@ local IDS = {
   3347, 3348, 3349, 3350, 3351, 3352, 3353, 3354, 3355, 3356,
 }
 
-local Claims = { ids = IDS }
+-- Several rewards to pick up, in any order: from this step on, there is nothing else to do.
+local FROM = {
+  [258] = 4, [2126] = 1, [2131] = 1, [2134] = 1, [2136] = 2, [2157] = 1, [2161] = 1, [2169] = 1, [2171] = 1, [2209] = 1, [2218] = 1,
+  [3236] = 1,
+}
 
-local set = {}
-for _, id in ipairs(IDS) do set[id] = true end
+local first = {} -- the step the claims start at
+for _, id in ipairs(IDS) do first[id] = #Guides.get(id).steps end
+for id, step in pairs(FROM) do first[id] = step end
+
+-- Rewards that come one by one along the way: claimable whenever one of them is waiting.
+
+local UPGRADE = "DUEL_ARENA_REMOVAL_REWARD_SHOP_%s_UNLOCKED"
+-- scarabs caught in all that each of Dundee's upgrades asks for
+local SCARABS = {
+  SUCCESS_CHANCE = 250, DOUBLE_LOOT = 500, FLOWER_SAVING = 1000, XP_INCREASE = 1500, LOOT_PICKUP = 2500, STACK_INCREASE = 3000,
+  COSMETIC = 5000,
+}
+
+local function upgradeWaiting(cosmetic)
+  local caught = State.varValue("DUEL_ARENA_REMOVAL_SCARABS_CAUGHT") or 0
+  for name, need in pairs(SCARABS) do
+    if caught >= need and (cosmetic or name ~= "COSMETIC") and State.varValue(UPGRADE:format(name)) == 0 then return true end
+  end
+  return false
+end
+
+local COMBAT = { Attack = true, Strength = true, Defence = true, Constitution = true, Ranged = true, Magic = true }
+
+---Whether a lamp for this skill, or for one of several, can be used at this level.
+local function lampUsable(level, kind)
+  for i, skill in ipairs(Data.skills) do
+    local fits = skill == kind or kind == "prismatic" or kind == "any skill" or (kind:lower() == "combat" and COMBAT[skill])
+    if fits and Player.GetLevelUncapped(i - 1) >= level then return true end
+  end
+  return false
+end
+
+local lamps -- each quest lamp: var, need, quest, level, kind
+
+---The achievement names each lamp "Quest (level skill)".
+local function readLamps()
+  local byName, out = {}, {}
+  for quest, name in pairs(Data.quests) do byName[name:lower():gsub("[^%w]", "")] = quest end
+  for _, t in ipairs(Data.achievements[3431].tests) do
+    local name = t.text:gsub(" %(.*$", "")
+    local level, kind = t.text:match("(%d+),? (%a[%a ]*)%)$")
+    out[#out + 1] = {
+      var = t.vars[1], need = t.need or 1, quest = byName[name:lower():gsub("[^%w]", "")], level = tonumber(level) or 1, kind = kind or "any skill",
+    }
+  end
+  return out
+end
+
+local function lampWaiting()
+  if not Player.IsAvailable() then return false end
+  lamps = lamps or readLamps()
+  for _, l in ipairs(lamps) do
+    local used = State.varValue(l.var)
+    if used and used < l.need and l.quest and State.questDone(l.quest) and lampUsable(l.level, l.kind) then return true end
+  end
+  return false
+end
+
+local WAITING = {
+  [3099] = function() return upgradeWaiting(true) end,
+  [3270] = function() return upgradeWaiting(false) end,
+  [3431] = lampWaiting,
+}
+
+local Claims = { first = first, waiting = WAITING, readLamps = readLamps }
 
 ---@param id integer
 ---@param status string from State.status
 function Claims.ready(id, status)
-  if not set[id] then return false end
-  local last = #Guides.get(id).steps
+  if WAITING[id] then return status == State.READY and WAITING[id]() end
+  local from = first[id]
+  if not from then return false end
   if status == State.READY then
     local _, current = Guides.evaluate(id, Ticks.get(id), State.varValue)
-    return current == last
+    return current ~= nil and current >= from
   end
-  if status ~= State.LOCKED or last == 1 then return false end
+  if status ~= State.LOCKED or from == 1 then return false end
   -- a listed level may have been boosted: believe the work once the game itself has seen it
   local _, current = Guides.evaluate(id, {}, State.varValue)
-  return current == last
+  return current ~= nil and current >= from
 end
 
 return Claims
