@@ -16,6 +16,8 @@ Everything is read from the client; nothing is sent anywhere.
 - **Compact**: hides the list and keeps only the open achievement
 - **In the Adventure Guide**: select a cape under Journey, Gielinor Complete, and Cape Helper opens on it; *Options* turns that off
 - **Guides** (marked `[guide]`): steps that tick themselves, with an arrow and the distance where the place is known; a step with several parts names the ones left; *Undo step* takes back the last one ticked by hand
+## Screenshots 
+<img width="704" height="465" alt="image" src="https://github.com/user-attachments/assets/30688b01-9ef6-4fb0-8a86-f3d3fd17eed8" />
 
 ## Layout
 
