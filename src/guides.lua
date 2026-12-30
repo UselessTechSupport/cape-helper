@@ -16,6 +16,7 @@ for achievement, guide in pairs(require("src/data/guides_quest_e")) do G[achieve
 for achievement, guide in pairs(require("src/data/guides_quest_l")) do G[achievement] = guide end
 for achievement, guide in pairs(require("src/data/guides_quest_s")) do G[achievement] = guide end
 for achievement, guide in pairs(require("src/data/guides_varrock")) do G[achievement] = guide end
+for achievement, guide in pairs(require("src/data/guides_comp_rest")) do G[achievement] = guide end
 
 G[393] = {
   tip = "Free to play and no combat needed: almost nothing inside is aggressive.",

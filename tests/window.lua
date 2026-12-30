@@ -195,8 +195,8 @@ if UL then
     return loaded[name]
   end
   local function achievement(i, needs) return { id = i, configName = "A" .. i, name = "Logs " .. i, progress = 0, requirements = { achievements = needs or {} } } end
-  local all = { [394] = achievement(394), [446] = achievement(446), [1842] = achievement(1842), [99999] = achievement(99999) }
-  all[1784] = achievement(1784, { all[394], all[446], all[1842], all[99999] })
+  local all = { [394] = achievement(394), [446] = achievement(446), [3343] = achievement(3343), [1842] = achievement(1842), [99999] = achievement(99999) }
+  all[1784] = achievement(1784, { all[394], all[446], all[3343], all[1842], all[99999] })
   config.Achievement = { FromID = function(i) return all[i] end, CHEEVO_COMP_CAPE_META = all[1784] }
   local parent = new("Layer", top)
   parent:SetSize(900, 600)
@@ -231,7 +231,7 @@ check(shows("Trim"), "and it comes back")
 
 local function closed() for _, c in ipairs(find(top, "Cape Helper")) do if c.kind == "Text" then return false end end return true end
 Window.toggle()
-openInLogs(446)
+openInLogs(3343)
 tick(10)
 check(closed(), "a closed window stays closed for something with no written guide")
 openInLogs(1842)

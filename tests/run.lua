@@ -126,7 +126,7 @@ end)
 test("no two guide files cover the same achievement", function()
   local comp = require("src/data/guides_comp")
   local fresh = assert(loadfile("src/data/guides_comp.lua"))()
-  for _, file in ipairs({ "guides_trim", "guides_arch", "guides_salty_sandy", "guides_farm", "guides_sets", "guides_quest_a", "guides_quest_e", "guides_quest_l", "guides_quest_s", "guides_varrock" }) do
+  for _, file in ipairs({ "guides_trim", "guides_arch", "guides_salty_sandy", "guides_farm", "guides_sets", "guides_quest_a", "guides_quest_e", "guides_quest_l", "guides_quest_s", "guides_varrock", "guides_comp_rest" }) do
     for i in pairs(require("src/data/" .. file)) do
       if fresh[i] then error("two files have " .. i) end
       fresh[i] = true
@@ -141,7 +141,7 @@ test("trim and archaeology guides are well formed, with vars their achievement o
     for _, t in ipairs(a.tests or {}) do for _, v in ipairs(t.vars or {}) do known[v] = true end end
   end
   local new = {}
-  for _, file in ipairs({ "guides_trim", "guides_arch", "guides_salty_sandy", "guides_farm", "guides_sets", "guides_quest_a", "guides_quest_e", "guides_quest_l", "guides_quest_s", "guides_varrock" }) do for i, g in pairs(require("src/data/" .. file)) do new[i] = g end end
+  for _, file in ipairs({ "guides_trim", "guides_arch", "guides_salty_sandy", "guides_farm", "guides_sets", "guides_quest_a", "guides_quest_e", "guides_quest_l", "guides_quest_s", "guides_varrock", "guides_comp_rest" }) do for i, g in pairs(require("src/data/" .. file)) do new[i] = g end end
   for i, g in pairs(new) do
     if not Data.achievements[i] then error("no achievement " .. i) end
     for n, s in ipairs(g.steps) do

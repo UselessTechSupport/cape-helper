@@ -20,6 +20,7 @@ Everything is read from the client; nothing is sent anywhere.
 | `src/guides.lua` | the first few walkthroughs, the step format, and which step is current |
 | `src/data/guides_comp.lua`, `src/data/guides_trim.lua`, `src/data/guides_arch.lua`, `src/data/guides_salty_sandy.lua`, `src/data/guides_farm.lua`, `src/data/guides_sets.lua` | the Comp, Trim, Archaeology mastery, Arc, Menaphos and farm walkthroughs, then those for the Heart, Kili, Otto and War's Retreat sets |
 | `src/data/guides_quest_a.lua`, `guides_quest_e.lua`, `guides_quest_l.lua`, `guides_quest_s.lua`, `guides_varrock.lua` | the Master Quest cape walkthroughs, alphabetical by the first letter in the file name, and New Varrock |
+| `src/data/guides_comp_rest.lua` | Kili's Knowledge, Ancient Invention, the fort, clues, music and talents |
 | `src/data/guide_forms.lua` | builds steps that tick themselves from an achievement's own checks; use it for new guides |
 | `src/journey.lua` | reads which cape is selected in the Adventure Guide's Journey; read-only |
 | `src/unifiedlogs.lua` | reads which achievement is open in Unified Logs; read-only, checked against 1.1.3 |
