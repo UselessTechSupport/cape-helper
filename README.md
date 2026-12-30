@@ -18,7 +18,7 @@ Everything is read from the client; nothing is sent anywhere.
 | `src/state.lua` | done, ready or locked, and why |
 | `src/scanner.lua` | keeps all statuses current, 40 a tick |
 | `src/guides.lua` | the first few walkthroughs, the step format, and which step is current |
-| `src/data/guides_comp.lua`, `src/data/guides_trim.lua`, `src/data/guides_arch.lua`, `src/data/guides_salty_sandy.lua`, `src/data/guides_farm.lua` | the Comp, Trim, Archaeology mastery, Arc, Menaphos and farm walkthroughs; add new ones here |
+| `src/data/guides_comp.lua`, `src/data/guides_trim.lua`, `src/data/guides_arch.lua`, `src/data/guides_salty_sandy.lua`, `src/data/guides_farm.lua`, `src/data/guides_sets.lua` | the Comp, Trim, Archaeology mastery, Arc, Menaphos and farm walkthroughs, then those for the Heart, Kili, Otto and War's Retreat sets; add new ones here |
 | `src/journey.lua` | reads which cape is selected in the Adventure Guide's Journey; read-only |
 | `src/unifiedlogs.lua` | reads which achievement is open in Unified Logs; read-only, checked against 1.1.3 |
 | `src/view.lua` | what the window says |

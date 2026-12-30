@@ -84,7 +84,7 @@ test("every part of an Archaeology mastery has a guide, and its steps tick from 
   end
 end)
 
-test("every part of the Salty, Sandy and farm sets but the full quests has a guide that reads its own vars", function()
+test("every part of the finished Trim sets but the full quests has a guide that reads its own vars", function()
   local quests, seen = { [227] = true, [230] = true, [231] = true, [232] = true, [233] = true }, 0
   local function walk(id)
     local a, g = Data.achievements[id], Guides.get(id)
@@ -110,12 +110,15 @@ test("every part of the Salty, Sandy and farm sets but the full quests has a gui
   walk(2591)
   walk(2645)
   eq(seen, 23, "farm animals seen")
-  -- every breed in the log has its own step
-  for _, meta in ipairs({ 2591, 2645 }) do
+  seen = 0
+  for _, meta in ipairs({ 1679, 3372, 305, 1743 }) do walk(meta) end
+  eq(seen, 24, "parts of the last four sets seen")
+  -- everything these achievements count has its own step
+  for _, meta in ipairs({ 2591, 2645, 1679, 3372, 305, 1743 }) do
     for _, c in ipairs(Data.achievements[meta].children) do
       local has = {}
-      for _, s in ipairs(Guides.get(c).steps) do if s.when then has[s.when[1]] = true end end
-      for _, t in ipairs(Data.achievements[c].tests) do if not has[t.vars[1]] then error(c .. " has no step for " .. t.text) end end
+      for _, s in ipairs(Guides.get(c).steps) do if s.when then has[s.when[1] .. ":" .. s.when[2]] = true end end
+      for _, t in ipairs(Data.achievements[c].tests) do if not has[t.vars[1] .. ":" .. (t.need or 1)] then error(c .. " has no step for " .. (t.text or t.vars[1])) end end
     end
   end
 end)
@@ -123,7 +126,7 @@ end)
 test("no two guide files cover the same achievement", function()
   local comp = require("src/data/guides_comp")
   local fresh = assert(loadfile("src/data/guides_comp.lua"))()
-  for _, file in ipairs({ "guides_trim", "guides_arch", "guides_salty_sandy", "guides_farm" }) do
+  for _, file in ipairs({ "guides_trim", "guides_arch", "guides_salty_sandy", "guides_farm", "guides_sets" }) do
     for i in pairs(require("src/data/" .. file)) do
       if fresh[i] then error("two files have " .. i) end
       fresh[i] = true
@@ -138,7 +141,7 @@ test("trim and archaeology guides are well formed, with vars their achievement o
     for _, t in ipairs(a.tests or {}) do for _, v in ipairs(t.vars or {}) do known[v] = true end end
   end
   local new = {}
-  for _, file in ipairs({ "guides_trim", "guides_arch", "guides_salty_sandy", "guides_farm" }) do for i, g in pairs(require("src/data/" .. file)) do new[i] = g end end
+  for _, file in ipairs({ "guides_trim", "guides_arch", "guides_salty_sandy", "guides_farm", "guides_sets" }) do for i, g in pairs(require("src/data/" .. file)) do new[i] = g end end
   for i, g in pairs(new) do
     if not Data.achievements[i] then error("no achievement " .. i) end
     for n, s in ipairs(g.steps) do
